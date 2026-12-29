@@ -395,7 +395,7 @@
       }
       .add-model h3 { font-size: 15.5px; margin: 0 0 2px; font-weight: 700; }
       .add-grid {
-        display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 10px; margin-top: 10px;
+        display: grid; grid-template-columns: 2fr 1fr 1fr 1fr 1fr; gap: 10px; margin-top: 10px;
       }
       .add-grid label { font-size: 13px; font-weight: 600; color: var(--muted); display: block; }
       .add-grid .text-input { margin-top: 4px; }
@@ -437,6 +437,63 @@
         .add-grid { grid-template-columns: 1fr 1fr; }
         .author-bar .who { width: 100%; }
       }
+      .seg-control {
+        display: inline-flex; background: var(--bg); border: 1px solid var(--line);
+        border-radius: 999px; padding: 3px; gap: 2px; flex-wrap: wrap; margin: 8px 0 4px;
+      }
+      .seg-control button {
+        border: none; background: none; font: inherit; font-size: 13.5px; font-weight: 600;
+        color: var(--muted); border-radius: 999px; padding: 7px 14px; cursor: pointer; min-height: 38px;
+      }
+      .seg-control button[aria-pressed="true"] { background: var(--ink); color: #fff; }
+      .seg-control button:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+      select.text-input { appearance: auto; }
+      .bw-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+      .bw-grid label { font-size: 13px; font-weight: 600; color: var(--muted); display: block; }
+      .bw-grid .text-input { margin-top: 4px; }
+      .active-row {
+        display: flex; align-items: center; justify-content: space-between; gap: 10px;
+        flex-wrap: wrap; margin-top: 8px; font-size: 13.5px; color: var(--muted); font-weight: 600;
+      }
+      .active-row .hint { font-weight: 400; font-size: 12.5px; color: var(--faint); width: 100%; }
+      .speed-box {
+        display: flex; align-items: baseline; justify-content: space-between; gap: 10px;
+        flex-wrap: wrap; background: #f7faf9; border: 1px solid var(--accent-soft);
+        border-radius: 12px; padding: 11px 14px; margin-top: 14px;
+      }
+      .speed-box .lbl { color: var(--muted); font-size: 14px; font-weight: 600; }
+      .speed-box .val { font-family: "IBM Plex Mono", monospace; direction: ltr; font-size: 24px; font-weight: 600; color: var(--accent-dark); }
+      .speed-box .val small { font-size: 13px; color: var(--muted); font-weight: 500; }
+      .speed-note { font-size: 12.5px; color: var(--faint); margin: 8px 0 0; }
+      .rec-box {
+        margin-top: 12px; background: #fdf8ec; border: 1px solid #f3e3b8;
+        border-radius: 12px; padding: 11px 14px; font-size: 14px; color: #3d3423;
+      }
+      .rec-box .rec-title { font-weight: 700; display: block; margin-bottom: 2px; }
+      .rec-box b { font-family: "IBM Plex Mono", monospace; direction: ltr; unicode-bidi: embed; white-space: nowrap; }
+      .actions-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 14px; }
+      .actions-msg { font-size: 13px; color: var(--accent-dark); font-weight: 600; }
+      .preset-row { grid-template-columns: 1.5fr 0.75fr 0.75fr auto; }
+      .moe-tag {
+        font-size: 12px; font-weight: 700; background: #e8f0fa; color: #24507e;
+        border-radius: 7px; padding: 2px 8px; vertical-align: 2px; white-space: nowrap;
+      }
+      .compare-selects { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 10px 0 12px; }
+      .compare-selects .text-input { margin-top: 0; }
+      .compare-table { width: 100%; border-collapse: collapse; font-size: 14.5px; }
+      .compare-table th, .compare-table td {
+        padding: 8px 10px; border-top: 1px solid #eef2f5; text-align: start; vertical-align: top;
+        overflow-wrap: anywhere;
+      }
+      .compare-table thead th { border-top: none; font-size: 15px; }
+      .compare-table td:first-child, .compare-table th:first-child { color: var(--muted); font-weight: 600; width: 26%; }
+      .compare-table .num { font-family: "IBM Plex Mono", monospace; direction: ltr; unicode-bidi: embed; font-weight: 600; }
+      @media (max-width: 640px) {
+        .compare-selects { grid-template-columns: 1fr; }
+        .compare-table { font-size: 13.5px; }
+        .compare-table th, .compare-table td { padding: 7px 6px; }
+        .bw-grid { grid-template-columns: 1fr 1fr; }
+      }
       @media (prefers-reduced-motion: reduce) {
         .seg, .verdict, .quant-btn, .preset-row { transition: none; }
       }
@@ -470,7 +527,7 @@
             @waleedbajaman
           </a>
           <a class="author-link" href="https://github.com/wedo911" target="_blank" rel="noopener" aria-label="Waled Bajaman on GitHub: wedo911">
-            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56v-2.17c-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.68-1.28-1.68-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.19 1.76 1.19 1.03 1.76 2.69 1.25 3.35.96.1-.75.4-1.25.72-1.54-2.55-.29-5.23-1.28-5.23-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.78 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.41-2.69 5.38-5.25 1.27.41.35 1.03 0 2.08-.01 1.49v2.21c0 .31.21.68.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg>
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56v-2.17c-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.68-1.28-1.68-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.19 1.76 1.19 1.03 1.76 2.69 1.25 3.35.96.1-.75.4-1.25.72-1.54-2.55-.29-5.23-1.28-5.23-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.78 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.41-2.69 5.38-5.25 5.68.41.35.78 1.03.78 2.08 0 .01-.01 1.49-.01 2.21c0 .31.21.68.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg>
             github.com/wedo911
           </a>
         </div>
@@ -504,6 +561,14 @@
               <input id="paramsRange" type="range" min="1" max="200" step="0.5" value="32" />
             </div>
             <div class="ticks"><span>1B</span><span>200B</span></div>
+            <div class="active-row">
+              <label for="activeNum" data-i18n="activeParams"></label>
+              <span class="value-box">
+                <input id="activeNum" type="number" min="0" max="500" step="0.1" value="0" inputmode="decimal" />
+                <span class="unit">B</span>
+              </span>
+              <span class="hint" data-i18n="activeHint"></span>
+            </div>
           </div>
 
           <div class="field">
@@ -541,11 +606,18 @@
               <span data-i18n="device"></span>
               <span class="hint" data-i18n="deviceHint"></span>
             </div>
-            <label for="deviceName" style="font-size:13.5px;color:var(--muted);font-weight:600" data-i18n="deviceName"></label>
+            <div class="seg-control" role="group" id="modeControl">
+              <button type="button" data-mode="gpu" aria-pressed="true" data-i18n="modeGpu"></button>
+              <button type="button" data-mode="apple" aria-pressed="false" data-i18n="modeApple"></button>
+            </div>
+            <label for="presetSelect" style="font-size:13.5px;color:var(--muted);font-weight:600;display:block;margin-top:10px" data-i18n="presetLabel"></label>
+            <select id="presetSelect" class="text-input"></select>
+            <p class="saved-note" id="unifiedNote" hidden></p>
+            <label for="deviceName" style="font-size:13.5px;color:var(--muted);font-weight:600;display:block;margin-top:10px" data-i18n="deviceName"></label>
             <input id="deviceName" class="text-input" type="text" maxlength="60" data-i18n-ph="deviceNamePh" autocomplete="off" />
 
             <div class="field-label" style="margin-top: 14px">
-              <label for="vramRange" data-i18n="vram"></label>
+              <label for="vramRange" id="vramLabel" data-i18n="vram"></label>
               <span class="value-box">
                 <input id="vramNum" type="number" min="1" max="512" step="1" value="24" inputmode="numeric" />
                 <span class="unit">GB</span>
@@ -567,6 +639,17 @@
               <input id="ramRange" type="range" min="8" max="512" step="4" value="64" />
             </div>
             <div class="ticks"><span>8</span><span>512 GB</span></div>
+            <div class="bw-grid">
+              <div>
+                <label for="bwNum" id="bwLabel" data-i18n="bwGpu"></label>
+                <input id="bwNum" class="text-input mono" type="number" min="10" max="10000" step="1" value="700" inputmode="numeric" />
+              </div>
+              <div id="ramBwWrap">
+                <label for="ramBwNum" data-i18n="bwRam"></label>
+                <input id="ramBwNum" class="text-input mono" type="number" min="5" max="2000" step="1" value="60" inputmode="numeric" />
+              </div>
+            </div>
+            <p class="saved-note" data-i18n="bwHint"></p>
             <p class="saved-note" id="deviceSavedNote"></p>
           </div>
         </section>
@@ -621,9 +704,32 @@
             <p class="kv-note" data-i18n="kvNote"></p>
           </div>
 
+          <div class="speed-box">
+            <span class="lbl" data-i18n="speedLabel"></span>
+            <span class="val"><span id="speedVal">–</span> <small data-i18n="speedUnit"></small></span>
+          </div>
+          <p class="speed-note" data-i18n="speedNote"></p>
+
           <div class="hint-box" id="hintBox"></div>
+          <div class="rec-box" id="recBox"></div>
+
+          <div class="actions-row">
+            <button type="button" class="primary-btn" id="copyLinkBtn" data-i18n="copyLink"></button>
+            <button type="button" class="ghost-btn" id="shareImgBtn" data-i18n="shareImage"></button>
+            <span class="actions-msg" id="actionsMsg" role="status"></span>
+          </div>
         </section>
       </div>
+
+      <section class="card presets" id="compareCard">
+        <h2 data-i18n="compareTitle"></h2>
+        <p class="pnote" data-i18n="compareNote"></p>
+        <div class="compare-selects">
+          <select id="compareA" class="text-input" aria-label="Model A"></select>
+          <select id="compareB" class="text-input" aria-label="Model B"></select>
+        </div>
+        <div id="compareTableWrap"></div>
+      </section>
 
       <section class="card presets" id="modelsCard">
         <h2 data-i18n="modelsTitle"></h2>
@@ -659,6 +765,10 @@
               <div>
                 <label for="fParams" data-i18n="fParams"></label>
                 <input id="fParams" class="text-input mono" type="number" min="0.1" max="2000" step="0.5" inputmode="decimal" data-i18n-ph="fParamsPh" />
+              </div>
+              <div>
+                <label for="fActive" data-i18n="fActive"></label>
+                <input id="fActive" class="text-input mono" type="number" min="0" max="2000" step="0.1" inputmode="decimal" data-i18n-ph="fActivePh" />
               </div>
               <div>
                 <label for="fQuant" data-i18n="fQuant"></label>
@@ -745,7 +855,31 @@
           hintQuant: "Tip: at the same size and context, <b>{q}</b> quantization fits fully on the GPU at <b>{total} GB</b> total — try it before accepting offload slowdowns.",
           hintNoQuant: "Tip: even the lightest quantization here (<b>Q4</b>) will not fit this size fully on the GPU — realistically, pick a smaller model or accept offload.",
           hintCtxMax: "Tip: with this setup the GPU has room for a <b>128K</b> context and beyond before it gets tight — try raising the context or quantization for higher quality.",
-          hintCtx: "Tip: the approximate maximum context before exceeding the GPU with this setup is about <b>{ctx}K</b> tokens."
+          hintCtx: "Tip: the approximate maximum context before exceeding the GPU with this setup is about <b>{ctx}K</b> tokens.",
+          modeGpu: "Discrete GPU", modeApple: "Apple Silicon (unified)",
+          presetLabel: "Device preset", presetCustom: "Custom / manual entry",
+          presetGpuGroup: "Graphics cards", presetAppleGroup: "Apple Silicon (unified memory)",
+          bwGpu: "GPU bandwidth (GB/s)", bwRam: "RAM bandwidth (GB/s)",
+          bwHint: "Bandwidth is used only for the speed estimate — check your card's spec sheet if unsure.",
+          unifiedNote: "Unified memory is shared with macOS, so the calculator budgets about 75% of it for the model (the typical wired-memory limit). Overflow swaps to SSD and slows down sharply.",
+          vramUnified: "Unified memory", chipUnified: "Unified memory",
+          activeParams: "Active parameters (MoE, optional)", activeHint: "0 = dense model (all parameters active). For MoE, only active experts are read per token, so speed uses this number while file size uses the total.",
+          moeTag: "MoE · {a}B active",
+          speedLabel: "Estimated generation speed", speedUnit: "tok/s (est.)",
+          speedNote: "Rough estimate: about 80% of memory bandwidth divided by the bytes read per token (active weights + KV cache), plus a fixed overhead. Offloaded layers read at RAM bandwidth instead. Real speed varies with runtime, batch size and thermals — a guide, not a benchmark.",
+          recTitle: "Best quantization for this device",
+          recText: "Best balance here: <b>{q}</b> at <b>{ctx}K</b> context — <b>{total} GB</b> total, about <b>{tps} tok/s</b> estimated. A higher quantization is not better if it forces offload or a tiny context. Sizes for other quantizations are estimated from the parameter count.",
+          recNone: "No quantization of this size fits fully on this device. Closest is <b>Q4</b> with about <b>{share}%</b> of layers on the GPU at roughly <b>{tps} tok/s</b> estimated — a smaller model will usually feel much faster.",
+          copyLink: "Copy share link", copied: "Link copied — it opens with exactly these settings.",
+          shareImage: "Share / download result image",
+          compareTitle: "Compare two models side by side",
+          compareNote: "Both models are judged on your current device and settings (context, reserve, bandwidth). Speeds are estimates.",
+          cmpFile: "File size", cmpParams: "Parameters", cmpActive: "Active (MoE)", cmpTotal: "Total on GPU",
+          cmpVerdict: "Verdict", cmpSpeed: "Est. speed", cmpRec: "Best quant here",
+          dense: "Dense (all active)",
+          fActive: "Active params (B, MoE optional)", fActivePh: "dense",
+          vUnified: "This exceeds the recommended unified-memory budget by <b>{over} GB</b> — macOS will likely swap to SSD, which is far slower than RAM. Reduce the size, quantization, or context.",
+          imgTotal: "Total on GPU", imgSpeed: "Est. speed", imgContext: "Context", imgDevice: "Device"
         },
         ar: {
           title: "حاسبة تناسب النماذج المحلية",
@@ -803,7 +937,31 @@
           hintQuant: "تلميح: بنفس الحجم والسياق، تكميم <b>{q}</b> يركب كاملاً على الكرت بمجموع <b>{total} GB</b> — جرّبه قبل قبول بطء الـ offload.",
           hintNoQuant: "تلميح: حتى أخف تكميم هنا (<b>Q4</b>) لن يكفي وحده ليركب كاملاً على الكرت بهذا الحجم — الخيار الواقعي نموذج أصغر، أو قبول الـ offload.",
           hintCtxMax: "تلميح: بهذا الإعداد يتسع الكرت حتى لسياق <b>128K</b> وأكثر قبل أن يضيق — جرّب رفع السياق أو التكميم لو أردت جودة أعلى.",
-          hintCtx: "تلميح: أقصى سياق تقريبي قبل تجاوز حد الكرت بهذا الإعداد نحو <b>{ctx}K</b> توكن."
+          hintCtx: "تلميح: أقصى سياق تقريبي قبل تجاوز حد الكرت بهذا الإعداد نحو <b>{ctx}K</b> توكن.",
+          modeGpu: "كرت منفصل GPU", modeApple: "Apple Silicon (ذاكرة موحدة)",
+          presetLabel: "جهاز جاهز (preset)", presetCustom: "مخصص / إدخال يدوي",
+          presetGpuGroup: "كروت الشاشة", presetAppleGroup: "Apple Silicon (ذاكرة موحدة)",
+          bwGpu: "عرض نطاق الكرت (GB/s)", bwRam: "عرض نطاق الرام (GB/s)",
+          bwHint: "عرض النطاق يُستخدم لتقدير السرعة فقط — راجع مواصفات كرتك إن لم تكن متأكداً.",
+          unifiedNote: "الذاكرة الموحدة مشتركة مع macOS، لذا تحسب الأداة نحو 75% منها ميزانية للنموذج (وهو حد الذاكرة المثبتة المعتاد). التجاوز يدفع النظام للمبادلة على SSD فيبطأ بشدة.",
+          vramUnified: "الذاكرة الموحدة", chipUnified: "ذاكرة موحدة",
+          activeParams: "الباراميترات النشطة (MoE، اختياري)", activeHint: "صفر = نموذج كثيف (كل الباراميترات نشطة). في MoE لا يُقرأ لكل توكن إلا الخبراء النشطون، فالسرعة تُحسب بهذا الرقم بينما حجم الملف بالعدد الكلي.",
+          moeTag: "MoE · ‏{a}B نشط",
+          speedLabel: "سرعة التوليد التقديرية", speedUnit: "توكن/ثانية (تقديري)",
+          speedNote: "تقدير تقريبي: نحو 80% من عرض نطاق الذاكرة مقسوماً على البايت المقروء لكل توكن (الأوزان النشطة + ذاكرة KV)، مع كلفة ثابتة. الطبقات المفرّغة للرام تُقرأ بعرض نطاق الرام. السرعة الفعلية تختلف حسب بيئة التشغيل وحجم الدفعة والحرارة — دليل تقريبي لا قياس أداء.",
+          recTitle: "أفضل تكميم لهذا الجهاز",
+          recText: "أفضل توازن هنا: <b>{q}</b> بسياق <b>{ctx}K</b> — مجموع <b>{total} GB</b> وسرعة نحو <b>{tps} tok/s</b> تقديرياً. التكميم الأعلى ليس أفضل إن فرض offload أو سياقاً صغيراً. أحجام التكميات الأخرى تقديرية من عدد الباراميترات.",
+          recNone: "لا تكميم لهذا الحجم يركب كاملاً على هذا الجهاز. الأقرب <b>Q4</b> بنحو <b>{share}%</b> من الطبقات على الكرت وسرعة نحو <b>{tps} tok/s</b> تقديرياً — نموذج أصغر سيكون أسرع إحساساً غالباً.",
+          copyLink: "نسخ رابط المشاركة", copied: "نُسخ الرابط — يفتح بنفس هذه الإعدادات تماماً.",
+          shareImage: "مشاركة / تنزيل صورة النتيجة",
+          compareTitle: "مقارنة نموذجين جنباً لجنب",
+          compareNote: "يُحكم على النموذجين بجهازك وإعداداتك الحالية (السياق والاحتياط وعرض النطاق). السرعات تقديرية.",
+          cmpFile: "حجم الملف", cmpParams: "الباراميترات", cmpActive: "النشطة (MoE)", cmpTotal: "المجموع على الكرت",
+          cmpVerdict: "الحكم", cmpSpeed: "السرعة التقديرية", cmpRec: "أفضل تكميم هنا",
+          dense: "كثيف (الكل نشط)",
+          fActive: "الباراميترات النشطة (B، MoE اختياري)", fActivePh: "كثيف",
+          vUnified: "يتجاوز ميزانية الذاكرة الموحدة الموصى بها بـ <b>{over} GB</b> — غالباً سيبادل macOS على SSD وهو أبطأ بكثير من الرام. قلّل الحجم أو التكميم أو السياق.",
+          imgTotal: "المجموع على الكرت", imgSpeed: "السرعة التقديرية", imgContext: "السياق", imgDevice: "الجهاز"
         },
         zh: {
           title: "本地大模型适配计算器",
@@ -861,7 +1019,31 @@
           hintQuant: "提示：在相同大小与上下文下，<b>{q}</b> 量化可完整装进显卡，总计 <b>{total} GB</b>——在接受卸载变慢前先试试它。",
           hintNoQuant: "提示：即使这里最轻的量化（<b>Q4</b>）也无法让此大小完整装进显卡——现实的选择是更小的模型，或接受卸载。",
           hintCtxMax: "提示：此配置下显卡甚至能容纳 <b>128K</b> 及更长的上下文——可以尝试提高上下文或量化以获得更高质量。",
-          hintCtx: "提示：此配置下，超出显存前的最大上下文约为 <b>{ctx}K</b> tokens。"
+          hintCtx: "提示：此配置下，超出显存前的最大上下文约为 <b>{ctx}K</b> tokens。",
+          modeGpu: "独立显卡", modeApple: "Apple Silicon（统一内存）",
+          presetLabel: "设备预设", presetCustom: "自定义 / 手动输入",
+          presetGpuGroup: "显卡", presetAppleGroup: "Apple Silicon（统一内存）",
+          bwGpu: "显卡带宽 (GB/s)", bwRam: "内存带宽 (GB/s)",
+          bwHint: "带宽仅用于速度估算——不确定时请查你的显卡规格。",
+          unifiedNote: "统一内存与 macOS 共享，因此计算器按约 75% 作为模型预算（典型的 wired 内存上限）。超出部分会交换到 SSD，速度大幅下降。",
+          vramUnified: "统一内存", chipUnified: "统一内存",
+          activeParams: "激活参数（MoE，可选）", activeHint: "0 = 稠密模型（全部参数激活）。MoE 每 token 只读取激活的专家，因此速度按此数计算，文件大小按总参数计算。",
+          moeTag: "MoE · 激活 {a}B",
+          speedLabel: "生成速度估算", speedUnit: "tok/s（估算）",
+          speedNote: "粗略估算：约 80% 的内存带宽 ÷ 每 token 读取的字节数（激活权重 + KV 缓存），再加固定开销。卸载到内存的层按内存带宽读取。实际速度随运行时、批大小和散热变化——仅供参考，不是基准测试。",
+          recTitle: "此设备的最佳量化",
+          recText: "此处最佳平衡：<b>{q}</b>、上下文 <b>{ctx}K</b>——总计 <b>{total} GB</b>，估算约 <b>{tps} tok/s</b>。若更高量化导致卸载或上下文过小，并不划算。其他量化的大小按参数量估算。",
+          recNone: "此大小的任何量化都无法完整装入此设备。最接近的是 <b>Q4</b>，约 <b>{share}%</b> 的层在显卡上，估算约 <b>{tps} tok/s</b>——更小的模型通常感觉快得多。",
+          copyLink: "复制分享链接", copied: "链接已复制——打开即为当前设置。",
+          shareImage: "分享 / 下载结果图片",
+          compareTitle: "并排比较两个模型",
+          compareNote: "两个模型都按你当前的设备与设置（上下文、预留、带宽）评估。速度为估算值。",
+          cmpFile: "文件大小", cmpParams: "参数量", cmpActive: "激活参数 (MoE)", cmpTotal: "显卡总占用",
+          cmpVerdict: "结论", cmpSpeed: "估算速度", cmpRec: "此处最佳量化",
+          dense: "稠密（全部激活）",
+          fActive: "激活参数 (B，MoE 可选)", fActivePh: "稠密",
+          vUnified: "超出推荐的统一内存预算 <b>{over} GB</b>——macOS 很可能交换到 SSD，远慢于内存。请减小模型、降低量化或缩短上下文。",
+          imgTotal: "显卡总占用", imgSpeed: "估算速度", imgContext: "上下文", imgDevice: "设备"
         }
       };
 
@@ -873,80 +1055,71 @@
       ];
       var CTX_STEPS = [2, 4, 8, 16, 32, 64, 128];
       var KV_K = 0.045;
-      var DEFAULTS = { params: 32, quant: "Q4", ctxIdx: 2, reserve: 1.5, vram: 24, ram: 64, deviceName: "" };
+      var DEFAULTS = { params: 32, active: 0, quant: "Q4", ctxIdx: 2, reserve: 1.5, vram: 24, ram: 64, deviceName: "", mode: "gpu", bw: 700, ramBw: 60 };
+      var PUBLIC_URL = "https://wedo911.github.io/local-model-fit-calculator/";
+      var MODELS_UPDATED = "2026-12-29";
+      /* Device presets: name, mode, memory GB, memory bandwidth GB/s (manufacturer spec).
+         Apple Silicon memory is unified; the calculator budgets ~75% of it for the model. */
+      var PRESETS = [
+        { name: "RTX 4060 · 8 GB", mode: "gpu", vram: 8, bw: 272 },
+        { name: "RTX 4070 · 12 GB", mode: "gpu", vram: 12, bw: 504 },
+        { name: "RTX 4080 · 16 GB", mode: "gpu", vram: 16, bw: 717 },
+        { name: "RTX 3090 · 24 GB", mode: "gpu", vram: 24, bw: 936 },
+        { name: "RTX 4090 · 24 GB", mode: "gpu", vram: 24, bw: 1008 },
+        { name: "RTX 5090 · 32 GB", mode: "gpu", vram: 32, bw: 1792 },
+        { name: "RX 7900 XTX · 24 GB", mode: "gpu", vram: 24, bw: 960 },
+        { name: "Quadro RTX 6000 · 24 GB", mode: "gpu", vram: 24, bw: 672 },
+        { name: "Apple M1 · 16 GB", mode: "apple", vram: 16, bw: 68 },
+        { name: "Apple M2 · 24 GB", mode: "apple", vram: 24, bw: 100 },
+        { name: "Apple M4 · 32 GB", mode: "apple", vram: 32, bw: 120 },
+        { name: "Apple M1 Pro · 32 GB", mode: "apple", vram: 32, bw: 200 },
+        { name: "Apple M2 Pro · 32 GB", mode: "apple", vram: 32, bw: 200 },
+        { name: "Apple M3 Pro · 36 GB", mode: "apple", vram: 36, bw: 150 },
+        { name: "Apple M4 Pro · 64 GB", mode: "apple", vram: 64, bw: 273 },
+        { name: "Apple M1 Max · 64 GB", mode: "apple", vram: 64, bw: 400 },
+        { name: "Apple M2 Max · 96 GB", mode: "apple", vram: 96, bw: 400 },
+        { name: "Apple M3 Max · 128 GB", mode: "apple", vram: 128, bw: 400 },
+        { name: "Apple M4 Max · 128 GB", mode: "apple", vram: 128, bw: 546 },
+        { name: "Apple M3 Ultra · 256 GB", mode: "apple", vram: 256, bw: 819 }
+      ];
       var STORE_KEY = "llm-fit-calculator:v1";
 
+      /* ============================================================
+         MODELS:START — auto-generated model list (strict JSON).
+         A weekly script refreshes this block from Hugging Face
+         trending / most-downloaded GGUF releases and bumps
+         MODELS_UPDATED above. Replace everything between the
+         MODELS:START and MODELS:END markers; do not hand-edit
+         individual entries. Fields: id, name, quant, quantLabel,
+         params (total B), activeParams (MoE only, B), file,
+         bytes (actual GGUF file size), trend, url.
+         ============================================================ */
       var BUILTIN = [
-        { id: "b1", name: "Qwen3.5-0.8B", quant: "Q4", quantLabel: "Q4_K_M", params: 0.8,
-          file: "Qwen3.5-0.8B-Q4_K_M.gguf", bytes: 532517120,
-          url: "https://huggingface.co/unsloth/Qwen3.5-0.8B-GGUF" },
-        { id: "b2", name: "Qwen3.5-2B", quant: "Q4", quantLabel: "Q4_K_M", params: 2,
-          file: "Qwen3.5-2B-Q4_K_M.gguf", bytes: 1280835840,
-          url: "https://huggingface.co/unsloth/Qwen3.5-2B-GGUF" },
-        { id: "b3", name: "Qwen3.5-4B", quant: "Q4", quantLabel: "Q4_K_M", params: 4,
-          file: "Qwen3.5-4B-Q4_K_M.gguf", bytes: 2740937888, trend: true,
-          url: "https://huggingface.co/unsloth/Qwen3.5-4B-GGUF" },
-        { id: "b4", name: "Gemma 4 E2B-it", quant: "Q4", quantLabel: "Q4_K_M", params: 5.1,
-          file: "gemma-4-E2B-it-Q4_K_M.gguf", bytes: 3106738272,
-          url: "https://huggingface.co/unsloth/gemma-4-E2B-it-GGUF" },
-        { id: "b5", name: "Gemma 4 E4B-it", quant: "Q4", quantLabel: "Q4_K_M", params: 8,
-          file: "gemma-4-E4B-it-Q4_K_M.gguf", bytes: 4977171584,
-          url: "https://huggingface.co/unsloth/gemma-4-E4B-it-GGUF" },
-        { id: "b6", name: "NVIDIA Nemotron-3.5-Bolt-E4B", quant: "Q4", quantLabel: "UD-Q4_K_XL", params: 8,
-          file: "NVIDIA-Nemotron-3.5-Bolt-E4B-UD-Q4_K_XL.gguf", bytes: 5060482240,
-          url: "https://huggingface.co/unsloth/NVIDIA-Nemotron-3.5-Bolt-E4B-GGUF" },
-        { id: "b7", name: "Qwen3.5-9B", quant: "Q4", quantLabel: "Q4_K_M", params: 9,
-          file: "Qwen3.5-9B-Q4_K_M.gguf", bytes: 5680522464, trend: true,
-          url: "https://huggingface.co/unsloth/Qwen3.5-9B-GGUF" },
-        { id: "b8", name: "Gemma 4 12B-it", quant: "Q4", quantLabel: "Q4_K_M", params: 12,
-          file: "gemma-4-12b-it-Q4_K_M.gguf", bytes: 7121861440,
-          url: "https://huggingface.co/unsloth/gemma-4-12b-it-GGUF" },
-        { id: "b9", name: "Qwen3.5-9B", quant: "Q8", quantLabel: "Q8_0", params: 9,
-          file: "Qwen3.5-9B-Q8_0.gguf", bytes: 9527502048,
-          url: "https://huggingface.co/unsloth/Qwen3.5-9B-GGUF" },
-        { id: "b10", name: "gpt-oss-20b", quant: "Q4", quantLabel: "Q4_K_M", params: 21,
-          file: "gpt-oss-20b-Q4_K_M.gguf", bytes: 11624759488,
-          url: "https://huggingface.co/unsloth/gpt-oss-20b-GGUF" },
-        { id: "b11", name: "LFM2.5-24B-A2B", quant: "Q4", quantLabel: "UD-Q4_K_XL", params: 24,
-          file: "LFM2.5-24B-A2B-UD-Q4_K_XL.gguf", bytes: 14876901632,
-          url: "https://huggingface.co/unsloth/LFM2.5-24B-A2B-GGUF" },
-        { id: "b12", name: "Muse-Glimmer-1.5-30B", quant: "Q4", quantLabel: "UD-Q4_K_XL", params: 29.8,
-          file: "Muse-Glimmer-1.5-30B-UD-Q4_K_XL.gguf", bytes: 15686273120, trend: true,
-          url: "https://huggingface.co/unsloth/Muse-Glimmer-1.5-30B-GGUF" },
-        { id: "b13", name: "Qwen3.8-27B", quant: "Q4", quantLabel: "UD-Q4_K_M", params: 27.5,
-          file: "Qwen3.8-27B-UD-Q4_K_M.gguf", bytes: 16564259744, trend: true,
-          url: "https://huggingface.co/unsloth/Qwen3.8-27B-GGUF" },
-        { id: "b14", name: "Inkling-2-Mini", quant: "Q4", quantLabel: "UD-Q4_K_M", params: 26.4,
-          file: "Inkling-2-Mini-UD-Q4_K_M.gguf", bytes: 16610544608, trend: true,
-          url: "https://huggingface.co/unsloth/Inkling-2-Mini-GGUF" },
-        { id: "b15", name: "Gemma 4 26B-A4B-it", quant: "Q4", quantLabel: "UD-Q4_K_M", params: 25,
-          file: "gemma-4-26B-A4B-it-UD-Q4_K_M.gguf", bytes: 16947541728, trend: true,
-          url: "https://huggingface.co/unsloth/gemma-4-26B-A4B-it-GGUF" },
-        { id: "b16", name: "Gemma 4 31B-it", quant: "Q4", quantLabel: "Q4_K_M", params: 31,
-          file: "gemma-4-31B-it-Q4_K_M.gguf", bytes: 18323733440,
-          url: "https://huggingface.co/unsloth/gemma-4-31B-it-GGUF" },
-        { id: "b17", name: "Qwen3-Coder-30B-A3B-Instruct", quant: "Q4", quantLabel: "Q4_K_M", params: 30,
-          file: "Qwen3-Coder-30B-A3B-Instruct-Q4_K_M.gguf", bytes: 18556689568,
-          url: "https://huggingface.co/unsloth/Qwen3-Coder-30B-A3B-Instruct-GGUF" },
-        { id: "b18", name: "Qwen3-32B", quant: "Q4", quantLabel: "Q4_K_M", params: 33,
-          file: "Qwen3-32B-Q4_K_M.gguf", bytes: 19762150048,
-          url: "https://huggingface.co/unsloth/Qwen3-32B-GGUF" },
-        { id: "b19", name: "Qwen4-35B-A3B", quant: "Q4", quantLabel: "UD-Q4_K_M", params: 35,
-          file: "Qwen4-35B-A3B-UD-Q4_K_M (2 parts)", bytes: 35184587040, trend: true,
-          url: "https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF" },
-        { id: "b20", name: "Llama-3.3-70B-Instruct", quant: "Q4", quantLabel: "Q4_K_M", params: 70.5,
-          file: "Llama-3.3-70B-Instruct-Q4_K_M.gguf", bytes: 42520398432,
-          url: "https://huggingface.co/unsloth/Llama-3.3-70B-Instruct-GGUF" },
-        { id: "b21", name: "NemoChonk-Nano-95B-A7B-Preview", quant: "Q4", quantLabel: "UD-Q4_K_XL", params: 95,
-          file: "NemoChonk-Nano-95B-A7B-Preview-UD-Q4_K_XL (2 parts)", bytes: 53382844864, trend: true,
-          url: "https://huggingface.co/unsloth/NemoChonk-Nano-95B-A7B-Preview-GGUF" },
-        { id: "b22", name: "gpt-oss-120b", quant: "Q4", quantLabel: "Q4_K_M", params: 117,
-          file: "gpt-oss-120b-Q4_K_M (2 parts)", bytes: 62768723552,
-          url: "https://huggingface.co/unsloth/gpt-oss-120b-GGUF" },
-        { id: "b23", name: "Ornith-1.5-122B", quant: "Q4", quantLabel: "UD-Q4_K_XL", params: 122,
-          file: "Ornith-1.5-122B-UD-Q4_K_XL (3 parts)", bytes: 79713771665,
-          url: "https://huggingface.co/unsloth/Ornith-1.5-122B-GGUF" }
+        {"id": "b1", "name": "Qwen3.5-0.8B", "quant": "Q4", "quantLabel": "Q4_K_M", "params": 0.8, "file": "Qwen3.5-0.8B-Q4_K_M.gguf", "bytes": 532517120, "url": "https://huggingface.co/unsloth/Qwen3.5-0.8B-GGUF"},
+        {"id": "b2", "name": "Qwen3.5-2B", "quant": "Q4", "quantLabel": "Q4_K_M", "params": 2, "file": "Qwen3.5-2B-Q4_K_M.gguf", "bytes": 1280835840, "url": "https://huggingface.co/unsloth/Qwen3.5-2B-GGUF"},
+        {"id": "b3", "name": "Qwen3.5-4B", "quant": "Q4", "quantLabel": "Q4_K_M", "params": 4, "file": "Qwen3.5-4B-Q4_K_M.gguf", "bytes": 2740937888, "trend": true, "url": "https://huggingface.co/unsloth/Qwen3.5-4B-GGUF"},
+        {"id": "b4", "name": "Gemma 4 E2B-it", "quant": "Q4", "quantLabel": "Q4_K_M", "params": 5.1, "file": "gemma-4-E2B-it-Q4_K_M.gguf", "bytes": 3106738272, "url": "https://huggingface.co/unsloth/gemma-4-E2B-it-GGUF"},
+        {"id": "b5", "name": "Gemma 4 E4B-it", "quant": "Q4", "quantLabel": "Q4_K_M", "params": 8, "file": "gemma-4-E4B-it-Q4_K_M.gguf", "bytes": 4977171584, "url": "https://huggingface.co/unsloth/gemma-4-E4B-it-GGUF"},
+        {"id": "b6", "name": "NVIDIA Nemotron-3.5-Bolt-E4B", "quant": "Q4", "quantLabel": "UD-Q4_K_XL", "params": 8, "file": "NVIDIA-Nemotron-3.5-Bolt-E4B-UD-Q4_K_XL.gguf", "bytes": 5060482240, "url": "https://huggingface.co/unsloth/NVIDIA-Nemotron-3.5-Bolt-E4B-GGUF"},
+        {"id": "b7", "name": "Qwen3.5-9B", "quant": "Q4", "quantLabel": "Q4_K_M", "params": 9, "file": "Qwen3.5-9B-Q4_K_M.gguf", "bytes": 5680522464, "trend": true, "url": "https://huggingface.co/unsloth/Qwen3.5-9B-GGUF"},
+        {"id": "b8", "name": "Gemma 4 12B-it", "quant": "Q4", "quantLabel": "Q4_K_M", "params": 12, "file": "gemma-4-12b-it-Q4_K_M.gguf", "bytes": 7121861440, "url": "https://huggingface.co/unsloth/gemma-4-12b-it-GGUF"},
+        {"id": "b9", "name": "Qwen3.5-9B", "quant": "Q8", "quantLabel": "Q8_0", "params": 9, "file": "Qwen3.5-9B-Q8_0.gguf", "bytes": 9527502048, "url": "https://huggingface.co/unsloth/Qwen3.5-9B-GGUF"},
+        {"id": "b10", "name": "gpt-oss-20b", "quant": "Q4", "quantLabel": "Q4_K_M", "params": 21, "file": "gpt-oss-20b-Q4_K_M.gguf", "bytes": 11624759488, "url": "https://huggingface.co/unsloth/gpt-oss-20b-GGUF", "activeParams": 3.6},
+        {"id": "b11", "name": "LFM2.5-24B-A2B", "quant": "Q4", "quantLabel": "UD-Q4_K_XL", "params": 24, "file": "LFM2.5-24B-A2B-UD-Q4_K_XL.gguf", "bytes": 14876901632, "url": "https://huggingface.co/unsloth/LFM2.5-24B-A2B-GGUF", "activeParams": 2},
+        {"id": "b12", "name": "Muse-Glimmer-1.5-30B", "quant": "Q4", "quantLabel": "UD-Q4_K_XL", "params": 29.8, "file": "Muse-Glimmer-1.5-30B-UD-Q4_K_XL.gguf", "bytes": 15686273120, "trend": true, "url": "https://huggingface.co/unsloth/Muse-Glimmer-1.5-30B-GGUF"},
+        {"id": "b13", "name": "Qwen3.8-27B", "quant": "Q4", "quantLabel": "UD-Q4_K_M", "params": 27.5, "file": "Qwen3.8-27B-UD-Q4_K_M.gguf", "bytes": 16564259744, "trend": true, "url": "https://huggingface.co/unsloth/Qwen3.8-27B-GGUF"},
+        {"id": "b14", "name": "Inkling-2-Mini", "quant": "Q4", "quantLabel": "UD-Q4_K_M", "params": 26.4, "file": "Inkling-2-Mini-UD-Q4_K_M.gguf", "bytes": 16610544608, "trend": true, "url": "https://huggingface.co/unsloth/Inkling-2-Mini-GGUF"},
+        {"id": "b15", "name": "Gemma 4 26B-A4B-it", "quant": "Q4", "quantLabel": "UD-Q4_K_M", "params": 25, "file": "gemma-4-26B-A4B-it-UD-Q4_K_M.gguf", "bytes": 16947541728, "trend": true, "url": "https://huggingface.co/unsloth/gemma-4-26B-A4B-it-GGUF", "activeParams": 4},
+        {"id": "b16", "name": "Gemma 4 31B-it", "quant": "Q4", "quantLabel": "Q4_K_M", "params": 31, "file": "gemma-4-31B-it-Q4_K_M.gguf", "bytes": 18323733440, "url": "https://huggingface.co/unsloth/gemma-4-31B-it-GGUF"},
+        {"id": "b17", "name": "Qwen3-Coder-30B-A3B-Instruct", "quant": "Q4", "quantLabel": "Q4_K_M", "params": 30, "file": "Qwen3-Coder-30B-A3B-Instruct-Q4_K_M.gguf", "bytes": 18556689568, "url": "https://huggingface.co/unsloth/Qwen3-Coder-30B-A3B-Instruct-GGUF", "activeParams": 3.3},
+        {"id": "b18", "name": "Qwen3-32B", "quant": "Q4", "quantLabel": "Q4_K_M", "params": 33, "file": "Qwen3-32B-Q4_K_M.gguf", "bytes": 19762150048, "url": "https://huggingface.co/unsloth/Qwen3-32B-GGUF"},
+        {"id": "b19", "name": "Qwen4-35B-A3B", "quant": "Q4", "quantLabel": "UD-Q4_K_M", "params": 35, "file": "Qwen4-35B-A3B-UD-Q4_K_M (2 parts)", "bytes": 35184587040, "trend": true, "url": "https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF", "activeParams": 3},
+        {"id": "b20", "name": "Llama-3.3-70B-Instruct", "quant": "Q4", "quantLabel": "Q4_K_M", "params": 70.5, "file": "Llama-3.3-70B-Instruct-Q4_K_M.gguf", "bytes": 42520398432, "url": "https://huggingface.co/unsloth/Llama-3.3-70B-Instruct-GGUF"},
+        {"id": "b21", "name": "NemoChonk-Nano-95B-A7B-Preview", "quant": "Q4", "quantLabel": "UD-Q4_K_XL", "params": 95, "file": "NemoChonk-Nano-95B-A7B-Preview-UD-Q4_K_XL (2 parts)", "bytes": 53382844864, "trend": true, "url": "https://huggingface.co/unsloth/NemoChonk-Nano-95B-A7B-Preview-GGUF", "activeParams": 7},
+        {"id": "b22", "name": "gpt-oss-120b", "quant": "Q4", "quantLabel": "Q4_K_M", "params": 117, "file": "gpt-oss-120b-Q4_K_M (2 parts)", "bytes": 62768723552, "url": "https://huggingface.co/unsloth/gpt-oss-120b-GGUF", "activeParams": 5.1},
+        {"id": "b23", "name": "Ornith-1.5-122B", "quant": "Q4", "quantLabel": "UD-Q4_K_XL", "params": 122, "file": "Ornith-1.5-122B-UD-Q4_K_XL (3 parts)", "bytes": 79713771665, "url": "https://huggingface.co/unsloth/Ornith-1.5-122B-GGUF"}
       ];
+      /* MODELS:END */
 
       var lang = "en"; // English is the default
       var state = Object.assign({}, DEFAULTS);
@@ -989,7 +1162,8 @@
         try {
           localStorage.setItem(STORE_KEY, JSON.stringify({
             lang: lang,
-            device: { name: state.deviceName, vram: state.vram, ram: state.ram },
+            device: { name: state.deviceName, vram: state.vram, ram: state.ram,
+                      mode: state.mode, bw: state.bw, ramBw: state.ramBw },
             customModels: customModels
           }));
         } catch (e) { /* storage unavailable: tool still works in-memory */ }
@@ -1004,6 +1178,9 @@
             if (typeof data.device.name === "string") state.deviceName = data.device.name.slice(0, 60);
             if (data.device.vram > 0) state.vram = clamp(data.device.vram, 1, 512);
             if (data.device.ram > 0) state.ram = clamp(data.device.ram, 2, 2048);
+            if (data.device.mode === "apple" || data.device.mode === "gpu") state.mode = data.device.mode;
+            if (data.device.bw > 0) state.bw = clamp(data.device.bw, 10, 10000);
+            if (data.device.ramBw > 0) state.ramBw = clamp(data.device.ramBw, 5, 2000);
           }
           if (Array.isArray(data.customModels)) {
             customModels = data.customModels.filter(validCustom).slice(0, 200);
@@ -1014,7 +1191,7 @@
         return m && typeof m.name === "string" && m.name.trim() &&
           m.bytes > 0 && m.bytes < 2e12 && m.params > 0;
       }
-      function makeCustom(name, sizeGB, params, quantLabel) {
+      function makeCustom(name, sizeGB, params, quantLabel, activeParams) {
         var p = params > 0 ? params : Math.max(0.5, Math.round((sizeGB * 8 / 4.5) * 2) / 2);
         return {
           id: "c" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7),
@@ -1022,6 +1199,7 @@
           quant: "Q4",
           quantLabel: (quantLabel || "").trim().slice(0, 24),
           params: p,
+          activeParams: activeParams > 0 && activeParams < p ? activeParams : 0,
           file: "",
           bytes: Math.round(sizeGB * 1e9),
           custom: true
@@ -1040,6 +1218,79 @@
         else status = "ok";
         var gpuShare = weights > 0 ? clamp((vram - kv - reserve) / weights, 0, 1) : 1;
         return { weights: weights, kv: kv, total: total, free: free, overflow: overflow, status: status, gpuShare: gpuShare };
+      }
+
+      /* Unified memory is shared with the OS: budget ~75% for the model. */
+      function effectiveLimit() {
+        return state.mode === "apple" ? state.vram * 0.75 : state.vram;
+      }
+      function activeOf(params, active) {
+        return active > 0 && active < params ? active : params;
+      }
+      function fmtTps(v) {
+        if (!isFinite(v) || v <= 0) return "0";
+        if (v >= 100) return String(Math.round(v));
+        if (v >= 10) return String(Math.round(v));
+        return v.toFixed(1);
+      }
+      /* Estimated decode speed (tokens/sec), deliberately transparent:
+         time/token = bytes read / bandwidth, at 80% bandwidth efficiency,
+         plus 2.5ms fixed overhead. Bytes read = active weights (MoE reads
+         only active experts) + 70% of the KV cache. Offloaded share of
+         the weights reads at RAM bandwidth. Unified memory reads at the
+         single pool bandwidth, with a swap penalty past the budget. */
+      function speedEstimate(weights, params, active, r) {
+        var act = activeOf(params, active);
+        var activeWeights = params > 0 ? weights * (act / params) : weights;
+        var kvRead = r.kv * 0.7;
+        var time;
+        if (state.mode === "apple") {
+          time = (activeWeights + kvRead) / state.bw;
+          if (r.overflow > 0) time *= 1 + (r.overflow / Math.max(1, effectiveLimit())) * 3;
+        } else {
+          var gpuBytes = activeWeights * r.gpuShare + kvRead;
+          var ramBytes = activeWeights * (1 - r.gpuShare);
+          time = gpuBytes / state.bw + ramBytes / state.ramBw;
+        }
+        time += 0.0025;
+        return 0.8 / time;
+      }
+      /* Best quantization balance for a parameter count on this device:
+         score = effective bits + context headroom (capped at 32K) +
+         a speed bonus, among Q4/Q5/Q8 combos that fit fully. */
+      function bestQuant(params, active) {
+        var limit = effectiveLimit();
+        var best = null;
+        ["Q4", "Q5", "Q8"].forEach(function (qid) {
+          var q = quantOf(qid);
+          var w = (params * q.bits) / 8;
+          CTX_STEPS.forEach(function (ctxK) {
+            var r = compute(w, params, ctxK, state.reserve, limit, state.ram);
+            if (r.overflow > 0) return;
+            var tps = speedEstimate(w, params, active, r);
+            var score = q.bits + Math.log2(Math.min(ctxK, 32) / 2) * 0.8 + Math.min(tps, 60) / 60 * 1.5;
+            if (!best || score > best.score) {
+              best = { quant: qid, ctxK: ctxK, total: r.total, tps: tps, score: score };
+            }
+          });
+        });
+        if (best) {
+          /* recommend at least the current context when it still fits */
+          var cur = CTX_STEPS[state.ctxIdx];
+          if (best.ctxK < cur) {
+            var q2 = quantOf(best.quant);
+            var w2 = (params * q2.bits) / 8;
+            var r2 = compute(w2, params, cur, state.reserve, limit, state.ram);
+            if (r2.overflow === 0) {
+              best.ctxK = cur; best.total = r2.total;
+              best.tps = speedEstimate(w2, params, active, r2);
+            }
+          }
+          return best;
+        }
+        var wq = (params * quantOf("Q4").bits) / 8;
+        var rq = compute(wq, params, CTX_STEPS[state.ctxIdx], state.reserve, limit, state.ram);
+        return { quant: null, share: Math.round(rq.gpuShare * 100), tps: speedEstimate(wq, params, active, rq) };
       }
 
       /* ---------- build static controls ---------- */
@@ -1084,13 +1335,16 @@
             '<span class="preset-name"><span class="mono">' + esc(m.name) + "</span> " +
               (m.quantLabel ? '<span class="quant-tag">' + esc(m.quantLabel) + "</span> " : "") +
               (m.custom ? '<span class="custom-tag">' + esc(t("customTag")) + "</span> " : "") +
-              (m.trend ? '<span class="trend-tag">' + esc(t("trendTag")) + "</span>" : "") +
+              (m.trend ? '<span class="trend-tag">' + esc(t("trendTag")) + "</span> " : "") +
+              (m.activeParams ? '<span class="moe-tag">' + esc(fill(t("moeTag"), { a: fmtTrim(m.activeParams) })) + "</span>" : "") +
               '<span class="model-file">' + esc(sub) + "</span></span>" +
             '<span class="preset-cell">' + esc(t("totalOnGpu")) + "<b data-total></b></span>" +
+            '<span class="preset-cell">' + esc(t("cmpSpeed")) + "<b data-speed></b></span>" +
             '<span class="badge" data-badge></span>';
           btn.addEventListener("click", function () {
             state.modelId = m.id;
             state.params = m.params;
+            state.active = m.activeParams || 0;
             state.quant = m.quant || "Q4";
             syncInputs();
             update();
@@ -1108,6 +1362,7 @@
               if (state.modelId === m.id) state.modelId = null;
               saveLocal();
               buildModelList();
+              buildCompareOptions();
               update();
             });
             row.appendChild(del);
@@ -1130,11 +1385,11 @@
         var ctxK = CTX_STEPS[state.ctxIdx];
         $("modelNote").innerHTML = fill(t("modelNote"), {
           ctx: ctxK, reserve: fmt(state.reserve),
-          vram: fmtTrim(state.vram), ram: fmtTrim(state.ram)
+          vram: fmtTrim(effectiveLimit()), ram: fmtTrim(state.ram)
         });
         var shown = 0, totalModels = allModels().length;
         allModels().forEach(function (m) {
-          var r = compute(fileGiB(m.bytes), m.params, ctxK, state.reserve, state.vram, state.ram);
+          var r = compute(fileGiB(m.bytes), m.params, ctxK, state.reserve, effectiveLimit(), state.ram);
           var entry = modelBtns[m.id];
           if (!entry) return;
           var btn = entry.btn;
@@ -1146,6 +1401,7 @@
           entry.row.style.display = visible ? "" : "none";
           if (visible) shown++;
           btn.querySelector("[data-total]").textContent = fmt(r.total) + " GB";
+          btn.querySelector("[data-speed]").textContent = "~" + fmtTps(speedEstimate(fileGiB(m.bytes), m.params, m.activeParams || 0, r)) + " tok/s";
           var badge = btn.querySelector("[data-badge]");
           badge.textContent = t("status")[r.status];
           badge.className = "badge " + (r.status === "ok" ? "ok" : r.status === "tight" ? "tight" : "offload");
@@ -1210,8 +1466,8 @@
       bindNumber("paramsNum", function (v) { state.params = v; state.modelId = null; $("paramsRange").value = clamp(v, 1, 200); paintSlider($("paramsRange")); }, 1, 500);
       bindRange("ctxRange", function (v) { state.ctxIdx = Math.round(v); });
       bindRange("reserveRange", function (v) { state.reserve = v; });
-      bindRange("vramRange", function (v) { state.vram = v; $("vramNum").value = v; saveLocal(); });
-      bindNumber("vramNum", function (v) { state.vram = v; $("vramRange").value = clamp(v, 4, 96); paintSlider($("vramRange")); saveLocal(); }, 1, 512);
+      bindRange("vramRange", function (v) { state.vram = v; $("vramNum").value = v; $("presetSelect").value = ""; saveLocal(); });
+      bindNumber("vramNum", function (v) { state.vram = v; $("vramRange").value = clamp(v, 4, 96); paintSlider($("vramRange")); $("presetSelect").value = ""; saveLocal(); }, 1, 512);
       bindRange("ramRange", function (v) { state.ram = v; $("ramNum").value = v; saveLocal(); });
       bindNumber("ramNum", function (v) { state.ram = v; $("ramRange").value = clamp(v, 8, 512); paintSlider($("ramRange")); saveLocal(); }, 2, 2048);
       $("deviceName").addEventListener("input", function (e) {
@@ -1219,11 +1475,75 @@
         saveLocal();
         updateChips();
       });
+      bindNumber("activeNum", function (v) { state.active = v; }, 0, 500);
+      bindNumber("bwNum", function (v) { state.bw = v; $("presetSelect").value = ""; saveLocal(); }, 10, 10000);
+      bindNumber("ramBwNum", function (v) { state.ramBw = v; saveLocal(); }, 5, 2000);
+
+      /* ---------- device mode + presets ---------- */
+      function buildPresetOptions() {
+        var sel = $("presetSelect");
+        var keep = sel.value;
+        sel.innerHTML = "";
+        var custom = document.createElement("option");
+        custom.value = "";
+        custom.textContent = t("presetCustom");
+        sel.appendChild(custom);
+        [["gpu", "presetGpuGroup"], ["apple", "presetAppleGroup"]].forEach(function (g) {
+          var group = document.createElement("optgroup");
+          group.label = t(g[1]);
+          PRESETS.forEach(function (p, i) {
+            if (p.mode !== g[0]) return;
+            var o = document.createElement("option");
+            o.value = String(i);
+            o.textContent = p.name + " · " + p.bw + " GB/s";
+            group.appendChild(o);
+          });
+          sel.appendChild(group);
+        });
+        sel.value = keep;
+      }
+      function updateModeUI() {
+        Array.prototype.forEach.call(document.querySelectorAll("#modeControl button"), function (b) {
+          b.setAttribute("aria-pressed", b.dataset.mode === state.mode ? "true" : "false");
+        });
+        var apple = state.mode === "apple";
+        $("vramLabel").textContent = apple ? t("vramUnified") : t("vram");
+        $("bwLabel").textContent = apple ? t("vramUnified") + " GB/s" : t("bwGpu");
+        $("ramBwWrap").style.display = apple ? "none" : "";
+        var note = $("unifiedNote");
+        note.hidden = !apple;
+        note.textContent = apple ? t("unifiedNote") : "";
+      }
+      Array.prototype.forEach.call(document.querySelectorAll("#modeControl button"), function (b) {
+        b.addEventListener("click", function () {
+          state.mode = b.dataset.mode;
+          if (state.mode === "apple") state.ram = state.vram;
+          $("presetSelect").value = "";
+          saveLocal();
+          syncInputs();
+          update();
+        });
+      });
+      $("presetSelect").addEventListener("change", function (e) {
+        if (e.target.value === "") return;
+        var p = PRESETS[parseInt(e.target.value, 10)];
+        if (!p) return;
+        state.mode = p.mode;
+        state.deviceName = p.name.split(" · ")[0];
+        state.vram = p.vram;
+        state.bw = p.bw;
+        if (p.mode === "apple") state.ram = p.vram;
+        saveLocal();
+        syncInputs();
+        e.target.value = String(PRESETS.indexOf(p));
+        update();
+      });
 
       $("resetBtn").addEventListener("click", function () {
         var keepLang = lang;
         state = Object.assign({}, DEFAULTS);
         state.modelId = null;
+        $("presetSelect").value = "";
         lang = keepLang;
         saveLocal();
         syncInputs();
@@ -1244,6 +1564,10 @@
         $("ramRange").value = clamp(state.ram, 8, 512);
         $("ramNum").value = state.ram;
         $("deviceName").value = state.deviceName || "";
+        $("activeNum").value = state.active || 0;
+        $("bwNum").value = state.bw;
+        $("ramBwNum").value = state.ramBw;
+        updateModeUI();
         paintAllSliders();
       }
 
@@ -1262,17 +1586,19 @@
           formMsg(t("formErr"), "err");
           return;
         }
-        var m = makeCustom(name, size, params, $("fQuant").value);
+        var m = makeCustom(name, size, params, $("fQuant").value, parseFloat($("fActive").value));
         customModels.push(m);
         saveLocal();
         buildModelList();
+        buildCompareOptions();
         state.modelId = m.id;
         state.params = m.params;
+        state.active = m.activeParams || 0;
         state.quant = "Q4";
         syncInputs();
         update();
         formMsg(t("formOk"), "ok");
-        $("fName").value = ""; $("fSize").value = ""; $("fParams").value = ""; $("fQuant").value = "";
+        $("fName").value = ""; $("fSize").value = ""; $("fParams").value = ""; $("fQuant").value = ""; $("fActive").value = "";
       });
 
       $("exportBtn").addEventListener("click", function () {
@@ -1305,13 +1631,14 @@
             var added = 0;
             arr.forEach(function (m) {
               if (validCustom(m)) {
-                customModels.push(makeCustom(m.name, m.bytes / 1e9, m.params, m.quantLabel || ""));
+                customModels.push(makeCustom(m.name, m.bytes / 1e9, m.params, m.quantLabel || "", m.activeParams));
                 added++;
               }
             });
             if (!added) throw new Error("none valid");
             saveLocal();
             buildModelList();
+            buildCompareOptions();
             update();
             formMsg(fill(t("importOk"), { n: added }), "ok");
           } catch (err) {
@@ -1345,6 +1672,9 @@
           b.querySelector(".qbits").textContent = "~" + fmtTrim(q.bits) + " " + t("bits");
         });
         buildModelList();
+        buildPresetOptions();
+        buildCompareOptions();
+        updateModeUI();
       }
       Array.prototype.forEach.call(document.querySelectorAll(".lang-switch button"), function (b) {
         b.addEventListener("click", function () {
@@ -1357,7 +1687,11 @@
 
       /* ---------- rendering ---------- */
       function updateChips() {
-        $("chipVram").textContent = fmtTrim(state.vram) + " GB VRAM";
+        document.querySelector('[data-i18n="chipVram"]').textContent =
+          state.mode === "apple" ? t("chipUnified") : t("chipVram");
+        $("chipVram").textContent = state.mode === "apple"
+          ? fmtTrim(state.vram) + " GB (" + fmtTrim(effectiveLimit()) + " GB)"
+          : fmtTrim(state.vram) + " GB VRAM";
         $("chipRam").textContent = fmtTrim(state.ram) + " GB";
         var chip = $("chipDevice");
         if (state.deviceName && state.deviceName.trim()) {
@@ -1368,6 +1702,9 @@
         }
       }
       function verdictSentence(r) {
+        if (state.mode === "apple" && (r.status === "offload" || r.status === "over")) {
+          return fill(t("vUnified"), { over: fmt(r.overflow) });
+        }
         if (r.status === "ok") return fill(t("vOk"), { free: fmt(r.free) });
         if (r.status === "tight") return fill(t("vTight"), { free: fmt(r.free) });
         if (r.status === "offload") {
@@ -1385,7 +1722,7 @@
           for (var i = QUANTS.length - 1; i >= 0; i--) {
             var q = QUANTS[i];
             if (q.bits >= bits) continue;
-            var alt = compute((state.params * q.bits) / 8, state.params, CTX_STEPS[state.ctxIdx], state.reserve, state.vram, state.ram);
+            var alt = compute((state.params * q.bits) / 8, state.params, CTX_STEPS[state.ctxIdx], state.reserve, effectiveLimit(), state.ram);
             if (alt.overflow === 0) {
               return fill(t("hintQuant"), { q: q.id, total: fmt(alt.total) });
             }
@@ -1393,7 +1730,7 @@
           return t("hintNoQuant");
         }
         var perK = KV_K * Math.sqrt(state.params);
-        var maxCtxK = (state.vram - r.weights - state.reserve) / perK;
+        var maxCtxK = (effectiveLimit() - r.weights - state.reserve) / perK;
         if (maxCtxK >= 128) return t("hintCtxMax");
         return fill(t("hintCtx"), { ctx: Math.max(2, Math.floor(maxCtxK)) });
       }
@@ -1404,7 +1741,9 @@
         var model = state.modelId !== null ? modelById(state.modelId) : null;
         if (state.modelId !== null && !model) state.modelId = null;
         var weights = model ? fileGiB(model.bytes) : (state.params * q.bits) / 8;
-        var r = compute(weights, state.params, ctxK, state.reserve, state.vram, state.ram);
+        var limit = effectiveLimit();
+        var r = compute(weights, state.params, ctxK, state.reserve, limit, state.ram);
+        lastResult = { r: r, model: model, weights: weights, ctxK: ctxK, limit: limit };
 
         var banner = $("modelBanner");
         banner.className = "model-banner" + (model ? " show" : "");
@@ -1430,14 +1769,14 @@
         $("verdictTitle").textContent = t("status")[r.status];
         $("verdictText").innerHTML = verdictSentence(r);
 
-        var pct = Math.round((r.total / state.vram) * 100);
+        var pct = Math.round((r.total / limit) * 100);
         $("totalBig").textContent = fmt(r.total);
-        $("totalOf").textContent = "/ " + fmtTrim(state.vram) + " GB";
+        $("totalOf").textContent = "/ " + fmtTrim(limit) + " GB";
         var pctEl = $("totalPct");
         pctEl.textContent = pct + "%";
         pctEl.className = "pct" + (r.status === "ok" ? "" : " " + r.status);
 
-        var scale = Math.max(r.total, state.vram);
+        var scale = Math.max(r.total, limit);
         function segW(v) { return (v / scale) * 100 + "%"; }
         $("segWeights").style.width = segW(r.weights);
         $("segKv").style.width = segW(r.kv);
@@ -1452,10 +1791,10 @@
 
         var marker = $("vramMarker"), hatch = $("overflowHatch");
         if (r.overflow > 0) {
-          var markerPct = (state.vram / scale) * 100;
+          var markerPct = (limit / scale) * 100;
           marker.hidden = false;
           marker.style.left = markerPct + "%";
-          $("markerVal").textContent = fmtTrim(state.vram) + " GB";
+          $("markerVal").textContent = fmtTrim(limit) + " GB";
           hatch.hidden = false;
           hatch.style.left = markerPct + "%";
           hatch.style.width = (100 - markerPct) + "%";
@@ -1486,15 +1825,276 @@
 
         $("hintBox").innerHTML = hintSentence(r, q.bits);
 
+        var tps = speedEstimate(weights, state.params, state.active, r);
+        lastResult.tps = tps;
+        $("speedVal").textContent = "~" + fmtTps(tps);
+
+        var rec = bestQuant(state.params, state.active);
+        $("recBox").innerHTML = '<span class="rec-title">' + esc(t("recTitle")) + "</span>" +
+          (rec.quant
+            ? fill(t("recText"), { q: rec.quant, ctx: rec.ctxK, total: fmt(rec.total), tps: fmtTps(rec.tps) })
+            : fill(t("recNone"), { share: rec.share, tps: fmtTps(rec.tps) }));
+
         $("miniVerdict").textContent = t("status")[r.status];
-        $("miniNums").textContent = fmt(r.total) + " / " + fmtTrim(state.vram) + " GB";
+        $("miniNums").textContent = fmt(r.total) + " / " + fmtTrim(limit) + " GB";
         $("miniDot").style.background =
           r.status === "ok" ? "var(--green)" : r.status === "tight" ? "var(--orange)" : "var(--red)";
 
         refreshModelRows();
+        renderCompare();
+        syncShareUrl();
       }
 
+      /* ---------- compare two models ---------- */
+      var compareIds = { a: "b18", b: "b20" };
+      function buildCompareOptions() {
+        [["compareA", "a"], ["compareB", "b"]].forEach(function (pair) {
+          var sel = $(pair[0]);
+          sel.innerHTML = "";
+          allModels().forEach(function (m) {
+            var o = document.createElement("option");
+            o.value = m.id;
+            o.textContent = m.name + (m.quantLabel ? " " + m.quantLabel : "") + " · " + fileGB(m.bytes).toFixed(2) + " GB";
+            sel.appendChild(o);
+          });
+          if (!modelById(compareIds[pair[1]])) compareIds[pair[1]] = allModels()[0].id;
+          sel.value = compareIds[pair[1]];
+        });
+      }
+      function compareCell(m) {
+        var ctxK = CTX_STEPS[state.ctxIdx];
+        var w = fileGiB(m.bytes);
+        var r = compute(w, m.params, ctxK, state.reserve, effectiveLimit(), state.ram);
+        var rec = bestQuant(m.params, m.activeParams || 0);
+        return {
+          m: m, r: r,
+          tps: speedEstimate(w, m.params, m.activeParams || 0, r),
+          rec: rec.quant ? rec.quant + " @ " + rec.ctxK + "K" : "Q4 (" + rec.share + "%)"
+        };
+      }
+      function renderCompare() {
+        var a = modelById(compareIds.a), b = modelById(compareIds.b);
+        if (!a || !b) return;
+        var ca = compareCell(a), cb = compareCell(b);
+        function badge(c) {
+          return '<span class="badge ' + (c.r.status === "ok" ? "ok" : c.r.status === "tight" ? "tight" : "offload") + '">' +
+            esc(t("status")[c.r.status]) + "</span>";
+        }
+        function row(label, va, vb) {
+          return "<tr><td>" + esc(label) + "</td><td>" + va + "</td><td>" + vb + "</td></tr>";
+        }
+        function num(v) { return '<span class="num">' + v + "</span>"; }
+        $("compareTableWrap").innerHTML =
+          '<table class="compare-table"><thead><tr><th></th><th><span class="mono" dir="ltr">' +
+            esc(a.name + (a.quantLabel ? " " + a.quantLabel : "")) + '</span></th><th><span class="mono" dir="ltr">' +
+            esc(b.name + (b.quantLabel ? " " + b.quantLabel : "")) + "</span></th></tr></thead><tbody>" +
+          row(t("cmpFile"), num(fileGB(a.bytes).toFixed(2) + " GB"), num(fileGB(b.bytes).toFixed(2) + " GB")) +
+          row(t("cmpParams"), num(fmtTrim(a.params) + "B"), num(fmtTrim(b.params) + "B")) +
+          row(t("cmpActive"),
+            a.activeParams ? num(fmtTrim(a.activeParams) + "B") : esc(t("dense")),
+            b.activeParams ? num(fmtTrim(b.activeParams) + "B") : esc(t("dense"))) +
+          row(t("cmpTotal"), num(fmt(ca.r.total) + " GB"), num(fmt(cb.r.total) + " GB")) +
+          row(t("cmpVerdict"), badge(ca), badge(cb)) +
+          row(t("cmpSpeed"), num("~" + fmtTps(ca.tps) + " tok/s"), num("~" + fmtTps(cb.tps) + " tok/s")) +
+          row(t("cmpRec"), num(ca.rec), num(cb.rec)) +
+          "</tbody></table>";
+      }
+      $("compareA").addEventListener("change", function (e) { compareIds.a = e.target.value; renderCompare(); });
+      $("compareB").addEventListener("change", function (e) { compareIds.b = e.target.value; renderCompare(); });
+
+      /* ---------- shareable link (state in URL parameters) ---------- */
+      var lastResult = null;
+      function shareParams() {
+        var p = new URLSearchParams();
+        p.set("lang", lang);
+        p.set("mode", state.mode);
+        if (state.deviceName) p.set("dev", state.deviceName);
+        p.set("vram", state.vram);
+        p.set("ram", state.ram);
+        p.set("bw", state.bw);
+        p.set("rambw", state.ramBw);
+        p.set("ctx", CTX_STEPS[state.ctxIdx]);
+        p.set("reserve", state.reserve);
+        p.set("params", state.params);
+        if (state.active > 0) p.set("active", state.active);
+        p.set("quant", state.quant);
+        var model = state.modelId ? modelById(state.modelId) : null;
+        if (model && !model.custom) p.set("model", model.id);
+        if (model && model.custom) {
+          p.set("cm", [model.name, fileGB(model.bytes).toFixed(2), model.params,
+                       model.activeParams || 0, model.quantLabel || ""].join("|"));
+        }
+        p.set("cmp", compareIds.a + "," + compareIds.b);
+        return p;
+      }
+      function buildShareUrl() { return PUBLIC_URL + "?" + shareParams().toString(); }
+      function syncShareUrl() {
+        try {
+          var host = window.location.hostname;
+          if (host === "wedo911.github.io" || host === "localhost" || host === "127.0.0.1") {
+            window.history.replaceState(null, "", "?" + shareParams().toString());
+          }
+        } catch (e) { /* sandboxed frame: copy-link button still works */ }
+      }
+      function parseUrlParams() {
+        try {
+          var p = new URLSearchParams(window.location.search);
+          if (!p.has("vram") && !p.has("model") && !p.has("lang") && !p.has("cm")) return;
+          if (p.get("lang") && T[p.get("lang")]) lang = p.get("lang");
+          if (p.get("mode") === "apple" || p.get("mode") === "gpu") state.mode = p.get("mode");
+          if (p.get("dev")) state.deviceName = p.get("dev").slice(0, 60);
+          function num(key, lo, hi, apply) {
+            var v = parseFloat(p.get(key));
+            if (!isNaN(v)) apply(clamp(v, lo, hi));
+          }
+          num("vram", 1, 512, function (v) { state.vram = v; });
+          num("ram", 2, 2048, function (v) { state.ram = v; });
+          num("bw", 10, 10000, function (v) { state.bw = v; });
+          num("rambw", 5, 2000, function (v) { state.ramBw = v; });
+          num("reserve", 0, 4, function (v) { state.reserve = v; });
+          num("params", 0.1, 500, function (v) { state.params = v; });
+          num("active", 0, 500, function (v) { state.active = v; });
+          var ctx = parseFloat(p.get("ctx"));
+          var ci = CTX_STEPS.indexOf(ctx);
+          if (ci >= 0) state.ctxIdx = ci;
+          if (p.get("quant")) state.quant = quantOf(p.get("quant")).id;
+          if (p.get("cmp")) {
+            var parts = p.get("cmp").split(",");
+            if (modelById(parts[0])) compareIds.a = parts[0];
+            if (modelById(parts[1])) compareIds.b = parts[1];
+          }
+          if (p.get("model") && modelById(p.get("model"))) {
+            var m = modelById(p.get("model"));
+            state.modelId = m.id;
+            state.params = m.params;
+            state.active = m.activeParams || 0;
+            state.quant = m.quant || "Q4";
+          } else if (p.get("cm")) {
+            var f = p.get("cm").split("|");
+            var size = parseFloat(f[1]);
+            if (f[0] && size > 0 && size <= 2000) {
+              var existing = null;
+              customModels.forEach(function (x) {
+                if (x.name === f[0].slice(0, 80) && Math.abs(fileGB(x.bytes) - size) < 0.005) existing = x;
+              });
+              var cm = existing || makeCustom(f[0], size, parseFloat(f[2]), f[4] || "", parseFloat(f[3]));
+              if (!existing) { customModels.push(cm); saveLocal(); }
+              state.modelId = cm.id;
+              state.params = cm.params;
+              state.active = cm.activeParams || 0;
+            }
+          }
+        } catch (e) { /* malformed link: fall back to saved/default state */ }
+      }
+      $("copyLinkBtn").addEventListener("click", function () {
+        var url = buildShareUrl();
+        function done() { $("actionsMsg").textContent = t("copied"); }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(url).then(done, function () { fallbackCopy(url); done(); });
+        } else { fallbackCopy(url); done(); }
+      });
+      function fallbackCopy(text) {
+        var ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed"; ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand("copy"); } catch (e) { /* ignore */ }
+        ta.remove();
+      }
+
+      /* ---------- share image (canvas card) ---------- */
+      $("shareImgBtn").addEventListener("click", function () {
+        if (!lastResult) return;
+        var r = lastResult.r, model = lastResult.model;
+        var rtl = lang === "ar";
+        var canvas = document.createElement("canvas");
+        canvas.width = 1200; canvas.height = 630;
+        var c = canvas.getContext("2d");
+        var grad = c.createLinearGradient(0, 0, 1200, 630);
+        grad.addColorStop(0, "#17202a"); grad.addColorStop(1, "#0d2b21");
+        c.fillStyle = grad; c.fillRect(0, 0, 1200, 630);
+        c.fillStyle = "#0b7a5c"; c.fillRect(0, 0, 1200, 10);
+        var x = rtl ? 1120 : 80;
+        c.direction = rtl ? "rtl" : "ltr";
+        c.textAlign = rtl ? "right" : "left";
+        var font = '"IBM Plex Sans Arabic","IBM Plex Sans","PingFang SC","Microsoft YaHei",sans-serif';
+        c.fillStyle = "#2fd48c";
+        c.font = "600 30px " + font;
+        c.fillText("127.0.0.1 · Local LLM Fit Calculator", x, 84);
+        var title = model
+          ? model.name + (model.quantLabel ? " " + model.quantLabel : "")
+          : fmtTrim(state.params) + "B · " + state.quant;
+        c.fillStyle = "#ffffff";
+        c.font = "700 58px " + font;
+        c.fillText(title.length > 34 ? title.slice(0, 33) + "…" : title, x, 168);
+        var colors = { ok: "#2fd48c", tight: "#f5a623", offload: "#ff6b61", over: "#ff6b61" };
+        c.fillStyle = colors[r.status];
+        c.beginPath(); c.arc(rtl ? x - 14 : x + 14, 226, 14, 0, Math.PI * 2); c.fill();
+        c.font = "700 44px " + font;
+        c.fillText(t("status")[r.status], rtl ? x - 44 : x + 44, 242);
+        /* memory bar */
+        var barX = 80, barW = 1040, barY = 292, barH = 34;
+        var scale = Math.max(r.total, lastResult.limit);
+        c.fillStyle = "#33424f";
+        c.fillRect(barX, barY, barW, barH);
+        var segs = [[r.weights, "#0b7a5c"], [r.kv, "#2f7fc4"], [state.reserve, "#e8930c"]];
+        var cx = barX;
+        segs.forEach(function (sg) {
+          var w = (sg[0] / scale) * barW;
+          c.fillStyle = sg[1]; c.fillRect(cx, barY, w, barH); cx += w;
+        });
+        if (r.overflow > 0) {
+          c.fillStyle = "rgba(255,107,97,0.55)";
+          c.fillRect(barX + (lastResult.limit / scale) * barW, barY,
+                     barW - (lastResult.limit / scale) * barW, barH);
+        }
+        c.fillStyle = "#ffffff";
+        c.fillRect(barX + (lastResult.limit / scale) * barW - 2, barY - 8, 4, barH + 16);
+        /* stats */
+        var device = state.deviceName || (state.mode === "apple"
+          ? fmtTrim(state.vram) + " GB unified" : fmtTrim(state.vram) + " GB VRAM");
+        var stats = [
+          [t("imgTotal"), fmt(r.total) + " / " + fmtTrim(lastResult.limit) + " GB"],
+          [t("imgSpeed"), "~" + fmtTps(lastResult.tps) + " tok/s"],
+          [t("imgContext"), lastResult.ctxK + "K"],
+          [t("imgDevice"), device]
+        ];
+        stats.forEach(function (st, i) {
+          var sx = rtl ? 1120 - i * 270 : 80 + i * 270;
+          c.textAlign = rtl ? "right" : "left";
+          c.fillStyle = "#8494a3"; c.font = "500 24px " + font;
+          c.fillText(st[0], sx, 404);
+          c.fillStyle = "#ffffff"; c.font = "700 36px " + font;
+          var v = st[1].length > 16 ? st[1].slice(0, 15) + "…" : st[1];
+          c.fillText(v, sx, 452);
+        });
+        c.textAlign = rtl ? "right" : "left";
+        c.fillStyle = "#d7f5e8"; c.font = "600 30px " + font;
+        c.fillText("@waleedbajaman · wedo911.github.io/local-model-fit-calculator", x, 556);
+        canvas.toBlob(function (blob) {
+          if (!blob) return;
+          var file = new File([blob], "llm-fit-result.png", { type: "image/png" });
+          if (navigator.canShare && navigator.canShare({ files: [file] })) {
+            navigator.share({ files: [file], title: t("title"), text: buildShareUrl() })
+              .catch(function () { downloadBlob(blob); });
+          } else {
+            downloadBlob(blob);
+          }
+        }, "image/png");
+        function downloadBlob(blob) {
+          var a = document.createElement("a");
+          a.href = URL.createObjectURL(blob);
+          a.download = "llm-fit-result.png";
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
+        }
+      });
+
       loadLocal();
+      parseUrlParams();
       applyLang();
       syncInputs();
       update();
