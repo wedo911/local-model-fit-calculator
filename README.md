@@ -1,13 +1,26 @@
 # Local Model Fit Calculator
 
-Check whether a local LLM (GGUF) fits your GPU VRAM and RAM before you download it.
+**Before you download a 20GB local model, check if it actually fits your GPU.**
 
-- **Live tool:** https://wedo911.github.io/local-model-fit-calculator/
-- **Languages:** English (default), العربية, 简体中文
-- Enter your own device (name, VRAM, RAM), pick a real model with its actual file size, or add future models manually — custom models are saved in your browser and can be exported/imported as JSON.
-- Verdicts: fits comfortably, fits tightly, or needs RAM offload (and how much).
+Enter your VRAM + RAM (or Apple Silicon unified memory), pick from 23 real GGUF models with actual file sizes from Hugging Face, or add your own.
 
-Real model file sizes were taken from their Hugging Face repositories; each model row links to its source. Estimates include KV cache for the chosen context length plus a reserve, and are meant for quick screening before downloading.
+👉 **Live tool:** https://wedo911.github.io/local-model-fit-calculator/
+
+## What it tells you
+
+- **Verdict:** fits comfortably, fits tightly, or needs RAM offload — and how much
+- **Estimated speed** in tokens/sec, with the basis shown, degrading with offload
+- **Best quantization** recommendation for your hardware and context length
+- **Side-by-side comparison** of two models on the same device
+- **Shareable links** that carry the full setup, plus a 1200×630 share-card image
+- **Apple Silicon** unified-memory mode with M-series presets, and MoE models sized by active parameters
+- **Custom devices and models**, saved in your browser, exportable/importable as JSON
+
+Model file sizes are real bytes from their Hugging Face repositories; each row links to its source. The list is refreshed weekly from trending GGUF models. Estimates include KV cache for the chosen context length plus a reserve, and are meant for quick screening before downloading.
+
+## Languages
+
+English (default) · العربية · 简体中文
 
 ## Run locally
 
