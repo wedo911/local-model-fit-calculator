@@ -4,8 +4,35 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="light" />
-    <meta name="description" content="Check whether a local LLM fits your GPU VRAM, fits tightly, or needs RAM offload — with real GGUF file sizes. By Waled Bajaman (@waleedbajaman)." />
-    <link rel="icon" href="data:," />
+    <meta name="description" content="Before you download a 20GB GGUF, check if it actually fits your GPU. Free Local LLM Fit Calculator: real GGUF file sizes from Hugging Face, VRAM/RAM offload verdict, estimated tok/s, best quantization, multi-GPU &amp; Apple Silicon, and ready-to-run llama.cpp / Ollama commands. English / العربية / 中文 — by Waled Bajaman (@waleedbajaman)." />
+    <meta name="author" content="Waled Bajaman (@waleedbajaman)" />
+    <meta name="theme-color" content="#0b7a5c" />
+    <link rel="canonical" href="https://wedo911.github.io/local-model-fit-calculator/" />
+    <!-- Open Graph / Twitter card: rich preview when shared on X -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Local LLM Fit Calculator" />
+    <meta property="og:title" content="Local LLM Fit Calculator — will that GGUF fit your GPU?" />
+    <meta property="og:description" content="Real GGUF file sizes, fits / tight / RAM-offload verdict, estimated tok/s, best quantization, multi-GPU &amp; Apple Silicon. Free, in English, Arabic and Chinese." />
+    <meta property="og:url" content="https://wedo911.github.io/local-model-fit-calculator/" />
+    <meta property="og:image" content="https://wedo911.github.io/local-model-fit-calculator/assets/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Local LLM Fit Calculator — memory breakdown bar showing weights, KV cache and reserve against the GPU limit" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:locale:alternate" content="ar_SA" />
+    <meta property="og:locale:alternate" content="zh_CN" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:creator" content="@waleedbajaman" />
+    <meta name="twitter:title" content="Local LLM Fit Calculator — will that GGUF fit your GPU?" />
+    <meta name="twitter:description" content="Real GGUF file sizes, offload verdict, estimated tok/s and ready run commands. English / العربية / 中文" />
+    <meta name="twitter:image" content="https://wedo911.github.io/local-model-fit-calculator/assets/og-image.png" />
+    <!-- PWA: installable + offline (service worker registers on the GitHub Pages host) -->
+    <link rel="manifest" href="data:application/octet-stream;base64,eyJiYWNrZ3JvdW5kX2NvbG9yIjoiI2YzZjVmNyIsImRlc2NyaXB0aW9uIjoiQ2hlY2sgd2hldGhlciBhIGxvY2FsIExMTSBmaXRzIHlvdXIgR1BVIFZSQU0sIGZpdHMgdGlnaHRseSwgb3IgbmVlZHMgUkFNIG9mZmxvYWQg4oCUIHdpdGggcmVhbCBHR1VGIGZpbGUgc2l6ZXMuIEJ5IFdhbGVkIEJhamFtYW4gKEB3YWxlZWRiYWphbWFuKS4iLCJkaXIiOiJsdHIiLCJkaXNwbGF5Ijoic3RhbmRhbG9uZSIsImljb25zIjpbeyJwdXJwb3NlIjoiYW55Iiwic2l6ZXMiOiIxOTJ4MTkyIiwic3JjIjoiaWNvbi0xOTIucG5nIiwidHlwZSI6ImltYWdlL3BuZyJ9LHsicHVycG9zZSI6ImFueSBtYXNrYWJsZSIsInNpemVzIjoiNTEyeDUxMiIsInNyYyI6Imljb24tNTEyLnBuZyIsInR5cGUiOiJpbWFnZS9wbmcifV0sImxhbmciOiJlbiIsIm5hbWUiOiJMb2NhbCBMTE0gRml0IENhbGN1bGF0b3IiLCJzY29wZSI6Ii4uLyIsInNob3J0X25hbWUiOiJMTE0gRml0Iiwic3RhcnRfdXJsIjoiLi4vIiwidGhlbWVfY29sb3IiOiIjMGI3YTVjIn0=" />
+    <link rel="icon" type="image/png" sizes="192x192" href="data:image/png;base64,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" />
+    <link rel="apple-touch-icon" href="data:image/png;base64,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" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="LLM Fit" />
     <title>Local LLM Fit Calculator</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -494,6 +521,45 @@
         .compare-table th, .compare-table td { padding: 7px 6px; }
         .bw-grid { grid-template-columns: 1fr 1fr; }
       }
+      .cmd-block { margin-top: 12px; }
+      .cmd-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+      .cmd-head h3 { font-size: 15px; margin: 0; font-weight: 700; }
+      pre.cmd {
+        direction: ltr; text-align: left; background: #17202a; color: #d7f5e8;
+        border-radius: 12px; padding: 13px 15px; margin: 8px 0 0;
+        font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 13px; line-height: 1.6;
+        white-space: pre-wrap; overflow-wrap: anywhere;
+      }
+      .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; align-items: start; }
+      @media (max-width: 860px) { .two-col { grid-template-columns: 1fr; } }
+      .power-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 10px; }
+      .power-grid label { font-size: 13px; font-weight: 600; color: var(--muted); display: block; }
+      .power-grid .text-input { margin-top: 4px; }
+      @media (max-width: 640px) { .power-grid { grid-template-columns: 1fr 1fr; } }
+      .stat-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
+      .stat-box { flex: 1 1 130px; background: #f7faf9; border: 1px solid var(--accent-soft); border-radius: 12px; padding: 10px 14px; }
+      .stat-box .sl { font-size: 12.5px; color: var(--muted); font-weight: 600; display: block; }
+      .stat-box .sv { font-family: "IBM Plex Mono", monospace; direction: ltr; unicode-bidi: embed; font-size: 21px; font-weight: 600; color: var(--accent-dark); }
+      .changelog-entry { padding: 12px 0; border-top: 1px solid #eef2f5; }
+      .changelog-entry:first-of-type { border-top: none; }
+      .changelog-date { font-family: "IBM Plex Mono", monospace; direction: ltr; unicode-bidi: embed; font-weight: 600; font-size: 13.5px; color: var(--accent-dark); }
+      .changelog-names { color: var(--muted); font-size: 14px; margin: 4px 0 0; overflow-wrap: anywhere; }
+      .changelog-names .mono { direction: ltr; unicode-bidi: embed; font-size: 13px; }
+      textarea.embed-code {
+        width: 100%; direction: ltr; text-align: left; border: 1px solid var(--line); border-radius: 10px;
+        padding: 10px 12px; font-family: "IBM Plex Mono", monospace; font-size: 12.5px; color: var(--ink);
+        background: #fbfcfd; min-height: 76px; margin-top: 8px; resize: vertical;
+      }
+      .bench-table { width: 100%; border-collapse: collapse; font-size: 14px; margin-top: 10px; }
+      .bench-table th, .bench-table td { padding: 7px 8px; border-top: 1px solid #eef2f5; text-align: start; overflow-wrap: anywhere; }
+      .bench-table .num { font-family: "IBM Plex Mono", monospace; direction: ltr; unicode-bidi: embed; font-weight: 600; }
+      .diff-up { color: var(--accent-dark); font-weight: 700; }
+      .diff-down { color: var(--red); font-weight: 700; }
+      body.embed header, body.embed footer, body.embed .hide-embed { display: none !important; }
+      body.embed .wrap { padding-top: 10px; }
+      .embed-attrib { display: none; text-align: center; font-size: 13px; color: var(--muted); margin-top: 14px; }
+      body.embed .embed-attrib { display: block; }
+      .embed-attrib a { color: var(--accent-dark); font-weight: 700; text-decoration: none; direction: ltr; unicode-bidi: embed; }
       @media (prefers-reduced-motion: reduce) {
         .seg, .verdict, .quant-btn, .preset-row { transition: none; }
       }
@@ -603,6 +669,39 @@
 
           <div class="field">
             <div class="field-label">
+              <span data-i18n="kvTitle"></span>
+              <span class="hint" data-i18n="kvHint"></span>
+            </div>
+            <div class="seg-control" role="group" id="kvQuantControl" aria-label="KV cache quantization">
+              <button type="button" data-kvq="f16" aria-pressed="true">f16</button>
+              <button type="button" data-kvq="q8_0" aria-pressed="false">q8_0</button>
+              <button type="button" data-kvq="q4_0" aria-pressed="false">q4_0</button>
+            </div>
+            <div class="bw-grid">
+              <div>
+                <label for="gqaSelect" data-i18n="gqaLabel"></label>
+                <select id="gqaSelect" class="text-input">
+                  <option value="0.25" data-i18n="gqaTypical"></option>
+                  <option value="0.125" data-i18n="gqaStrong"></option>
+                  <option value="0.5" data-i18n="gqaMild"></option>
+                  <option value="1" data-i18n="gqaMha"></option>
+                </select>
+              </div>
+              <div>
+                <label for="slideSelect" data-i18n="slideLabel"></label>
+                <select id="slideSelect" class="text-input">
+                  <option value="0" data-i18n="slideOff"></option>
+                  <option value="4">4K</option>
+                  <option value="8">8K</option>
+                  <option value="16">16K</option>
+                </select>
+              </div>
+            </div>
+            <p class="saved-note" data-i18n="kvExplain"></p>
+          </div>
+
+          <div class="field">
+            <div class="field-label">
               <span data-i18n="device"></span>
               <span class="hint" data-i18n="deviceHint"></span>
             </div>
@@ -613,6 +712,20 @@
             <label for="presetSelect" style="font-size:13.5px;color:var(--muted);font-weight:600;display:block;margin-top:10px" data-i18n="presetLabel"></label>
             <select id="presetSelect" class="text-input"></select>
             <p class="saved-note" id="unifiedNote" hidden></p>
+            <div id="multiGpuWrap">
+              <label for="gpuCount" style="font-size:13.5px;color:var(--muted);font-weight:600;display:block;margin-top:10px" data-i18n="gpuCount"></label>
+              <select id="gpuCount" class="text-input">
+                <option value="1">1 × GPU</option>
+                <option value="2">2 × GPU</option>
+                <option value="3">3 × GPU</option>
+                <option value="4">4 × GPU</option>
+                <option value="5">5 × GPU</option>
+                <option value="6">6 × GPU</option>
+                <option value="7">7 × GPU</option>
+                <option value="8">8 × GPU</option>
+              </select>
+              <p class="saved-note" id="multiGpuNote"></p>
+            </div>
             <label for="deviceName" style="font-size:13.5px;color:var(--muted);font-weight:600;display:block;margin-top:10px" data-i18n="deviceName"></label>
             <input id="deviceName" class="text-input" type="text" maxlength="60" data-i18n-ph="deviceNamePh" autocomplete="off" />
 
@@ -715,13 +828,14 @@
 
           <div class="actions-row">
             <button type="button" class="primary-btn" id="copyLinkBtn" data-i18n="copyLink"></button>
+            <button type="button" class="ghost-btn" id="copyTextBtn" data-i18n="copyText"></button>
             <button type="button" class="ghost-btn" id="shareImgBtn" data-i18n="shareImage"></button>
             <span class="actions-msg" id="actionsMsg" role="status"></span>
           </div>
         </section>
       </div>
 
-      <section class="card presets" id="compareCard">
+      <section class="card presets hide-embed" id="compareCard">
         <h2 data-i18n="compareTitle"></h2>
         <p class="pnote" data-i18n="compareNote"></p>
         <div class="compare-selects">
@@ -731,7 +845,7 @@
         <div id="compareTableWrap"></div>
       </section>
 
-      <section class="card presets" id="modelsCard">
+      <section class="card presets hide-embed" id="modelsCard">
         <h2 data-i18n="modelsTitle"></h2>
         <p class="pnote" id="modelNote"></p>
         <p class="pnote" style="margin-top:0" id="modelsUpdated"></p>
@@ -785,6 +899,108 @@
           </form>
         </div>
       </section>
+
+      <section class="card presets hide-embed" id="runCard">
+        <h2 data-i18n="runTitle"></h2>
+        <p class="pnote" data-i18n="runNote"></p>
+        <div class="two-col">
+          <div>
+            <div class="cmd-block">
+              <div class="cmd-head">
+                <h3>llama.cpp</h3>
+                <button type="button" class="ghost-btn" id="copyLlamaBtn" data-i18n="copyCmd"></button>
+              </div>
+              <pre class="cmd" id="llamaCmd"></pre>
+            </div>
+            <div class="cmd-block">
+              <div class="cmd-head">
+                <h3>Ollama</h3>
+                <button type="button" class="ghost-btn" id="copyOllamaBtn" data-i18n="copyCmd"></button>
+              </div>
+              <pre class="cmd" id="ollamaCmd"></pre>
+            </div>
+            <p class="saved-note" id="cmdNote"></p>
+          </div>
+          <div>
+            <h3 style="font-size:15px;margin:12px 0 0;font-weight:700" data-i18n="powerTitle"></h3>
+            <div class="power-grid">
+              <div>
+                <label for="wattsNum" data-i18n="wattsLabel"></label>
+                <input id="wattsNum" class="text-input mono" type="number" min="5" max="3000" step="5" value="350" inputmode="numeric" />
+              </div>
+              <div>
+                <label for="hoursNum" data-i18n="hoursLabel"></label>
+                <input id="hoursNum" class="text-input mono" type="number" min="0.1" max="24" step="0.5" value="4" inputmode="decimal" />
+              </div>
+              <div>
+                <label for="priceNum" data-i18n="priceLabel"></label>
+                <input id="priceNum" class="text-input mono" type="number" min="0" max="10" step="0.01" value="0.18" inputmode="decimal" />
+              </div>
+            </div>
+            <div class="stat-row">
+              <div class="stat-box"><span class="sl" data-i18n="powerDraw"></span><span class="sv" id="powerDrawVal">–</span></div>
+              <div class="stat-box"><span class="sl" data-i18n="powerMonth"></span><span class="sv" id="powerMonthVal">–</span></div>
+              <div class="stat-box"><span class="sl" data-i18n="powerCost"></span><span class="sv" id="powerCostVal">–</span></div>
+              <div class="stat-box"><span class="sl" data-i18n="powerPerM"></span><span class="sv" id="powerPerMVal">–</span></div>
+            </div>
+            <p class="saved-note" data-i18n="powerNote"></p>
+          </div>
+        </div>
+      </section>
+
+      <section class="card presets hide-embed" id="changelogCard">
+        <h2 data-i18n="changelogTitle"></h2>
+        <p class="pnote" data-i18n="changelogNote"></p>
+        <div id="changelogList"></div>
+      </section>
+
+      <section class="card presets hide-embed" id="benchCard">
+        <h2 data-i18n="benchTitle"></h2>
+        <p class="pnote" data-i18n="benchNote"></p>
+        <form id="benchForm" novalidate>
+          <div class="add-grid" style="grid-template-columns:1fr 1fr 1fr">
+            <div>
+              <label for="benchTps" data-i18n="benchTpsLabel"></label>
+              <input id="benchTps" class="text-input mono" type="number" min="0.1" max="5000" step="0.1" inputmode="decimal" placeholder="42.5" />
+            </div>
+            <div>
+              <label for="benchRuntime" data-i18n="benchRuntimeLabel"></label>
+              <select id="benchRuntime" class="text-input">
+                <option>llama.cpp</option><option>Ollama</option><option>LM Studio</option>
+                <option>vLLM</option><option>MLX</option><option>Other</option>
+              </select>
+            </div>
+            <div>
+              <label for="benchNoteInput" data-i18n="benchNoteLabel"></label>
+              <input id="benchNoteInput" class="text-input" type="text" maxlength="80" data-i18n-ph="benchNotePh" autocomplete="off" />
+            </div>
+          </div>
+          <div class="add-actions">
+            <button type="submit" class="primary-btn" data-i18n="benchAdd"></button>
+            <button type="button" class="ghost-btn" id="benchExportBtn" data-i18n="benchExport"></button>
+            <a class="ghost-btn" id="benchIssueLink" href="https://github.com/wedo911/local-model-fit-calculator/issues/new" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;text-decoration:none" data-i18n="benchIssue"></a>
+          </div>
+          <p class="form-msg" id="benchMsg" role="status"></p>
+        </form>
+        <div id="benchListWrap"></div>
+      </section>
+
+      <section class="card presets hide-embed" id="embedCard">
+        <h2 data-i18n="embedTitle"></h2>
+        <p class="pnote" data-i18n="embedNote"></p>
+        <label for="embedCode" style="font-size:13px;font-weight:600;color:var(--muted)" data-i18n="embedLabel"></label>
+        <textarea id="embedCode" class="embed-code" readonly rows="3"></textarea>
+        <div class="add-actions">
+          <button type="button" class="primary-btn" id="copyEmbedBtn" data-i18n="copyEmbed"></button>
+          <button type="button" class="ghost-btn" id="installBtn" data-i18n="installBtn" hidden></button>
+          <span class="actions-msg" id="embedMsg" role="status"></span>
+        </div>
+        <p class="saved-note" data-i18n="installHint"></p>
+      </section>
+
+      <p class="embed-attrib"><span data-i18n="embedAttrib"></span>
+        <a href="https://wedo911.github.io/local-model-fit-calculator/" target="_blank" rel="noopener">Local LLM Fit Calculator</a>
+        · <a href="https://x.com/waleedbajaman" target="_blank" rel="noopener">@waleedbajaman</a></p>
 
       <footer>
         <span data-i18n="footer"></span>
@@ -879,7 +1095,77 @@
           dense: "Dense (all active)",
           fActive: "Active params (B, MoE optional)", fActivePh: "dense",
           vUnified: "This exceeds the recommended unified-memory budget by <b>{over} GB</b> — macOS will likely swap to SSD, which is far slower than RAM. Reduce the size, quantization, or context.",
-          imgTotal: "Total on GPU", imgSpeed: "Est. speed", imgContext: "Context", imgDevice: "Device"
+          imgTotal: "Total on GPU", imgSpeed: "Est. speed", imgContext: "Context", imgDevice: "Device",
+          copyText: "Copy result as text",
+          copiedText: "Result copied — paste it anywhere.",
+          kvTitle: "KV cache precision",
+          kvHint: "Quantizing KV frees room for longer context",
+          gqaLabel: "Attention / GQA (KV heads)",
+          gqaTypical: "GQA typical (KV heads = ¼)",
+          gqaStrong: "GQA strong (⅛)",
+          gqaMild: "GQA mild (½)",
+          gqaMha: "MHA (all heads, no GQA)",
+          slideLabel: "Sliding-window cap",
+          slideOff: "Off (full context)",
+          kvExplain: "Baseline assumes typical GQA (KV heads = ¼ of query heads) at f16. q8_0 roughly halves KV, q4_0 quarters it; sliding-window models (e.g. some Gemma/Mistral) cap KV at the window size. Check your model's config if unsure.",
+          gpuCount: "Number of GPUs (same size each)",
+          multiGpuNote: "Layers split across {n} cards: {each} GB each = {total} GB total, about {per} GB per card for this model. Speed assumes partial bandwidth scaling (+60% per extra card, tensor-parallel-like); plain layer-split decode may not speed up.",
+          multiGpuNote1: "Single GPU. Add cards to split layers across their combined VRAM.",
+          runTitle: "Run it: ready commands & power cost",
+          runNote: "Generated from your current model, context, KV settings and device — copy, paste, run.",
+          copyCmd: "Copy command",
+          copiedCmd: "Command copied.",
+          cmdNoteOffload: "Note: this setup offloads to RAM, so --fit / num_gpu settings let the runtime place as many layers on GPU as fit; expect slower generation.",
+          cmdNoteFit: "Note: -ngl 999 / num_gpu 999 puts all layers on GPU; --flash-attn on is required for quantized KV cache in llama.cpp.",
+          powerTitle: "Power & monthly cost (estimate)",
+          wattsLabel: "Watts per GPU / device",
+          hoursLabel: "Hours per day",
+          priceLabel: "Electricity price ($/kWh)",
+          powerDraw: "Power draw",
+          powerMonth: "Energy / month",
+          powerCost: "Cost / month",
+          powerPerM: "Cost per 1M tokens",
+          powerNote: "Rough estimate at full load while generating, 30 days/month. Idle draw, CPU, cooling and your tariff structure are not included — edit watts, hours and price to match your setup and bill.",
+          changelogTitle: "Model list changelog",
+          changelogNote: "What changed in the built-in model list, newest first. The weekly refresh appends an entry here whenever models are added or removed.",
+          changelogAdded: "Added {n} model(s)",
+          changelogRemoved: "Removed {n} model(s)",
+          changelogTotal: "List size after update: {n} models",
+          benchTitle: "Tried it for real? Compare your speed",
+          benchNote: "Enter the tok/s you actually measured for the current setup. It is saved in this browser only (no server), shown against the estimate, and exportable as JSON — or share it as a GitHub issue so the estimate can be calibrated.",
+          benchTpsLabel: "Your measured speed (tok/s)",
+          benchRuntimeLabel: "Runtime",
+          benchNoteLabel: "Note (optional)",
+          benchNotePh: "e.g. Q4_K_M, flash-attn on",
+          benchAdd: "Save my result",
+          benchExport: "Export results (JSON)",
+          benchIssue: "Share via GitHub issue ↗",
+          benchErr: "Enter a measured speed greater than 0 tok/s.",
+          benchOk: "Saved — see the comparison below.",
+          benchEmpty: "No real-world results saved yet in this browser.",
+          benchColSetup: "Setup",
+          benchColEst: "Estimated",
+          benchColReal: "Measured",
+          benchColDiff: "Difference",
+          benchColRuntime: "Runtime",
+          benchDelete: "Delete",
+          embedTitle: "Embed this calculator & install the app",
+          embedNote: "Writing about local LLMs? Embed the calculator in your article — it opens in a clean embed mode with your current settings and a credit link.",
+          embedLabel: "Embed code (iframe)",
+          copyEmbed: "Copy embed code",
+          copiedEmbed: "Embed code copied.",
+          installBtn: "Install app",
+          installHint: "Install: on the live site your browser may offer “Install app” (or Add to Home Screen on mobile) — the installed app works offline after the first visit.",
+          embedAttrib: "Calculator by",
+          txtModel: "Model",
+          txtDevice: "Device",
+          txtVerdict: "Verdict",
+          txtTotal: "Total on GPU",
+          txtSpeed: "Estimated speed",
+          txtContext: "Context",
+          txtKv: "KV cache",
+          txtBest: "Best quantization here",
+          txtTry: "Check your own setup:"
         },
         ar: {
           title: "حاسبة تناسب النماذج المحلية",
@@ -961,7 +1247,77 @@
           dense: "كثيف (الكل نشط)",
           fActive: "الباراميترات النشطة (B، MoE اختياري)", fActivePh: "كثيف",
           vUnified: "يتجاوز ميزانية الذاكرة الموحدة الموصى بها بـ <b>{over} GB</b> — غالباً سيبادل macOS على SSD وهو أبطأ بكثير من الرام. قلّل الحجم أو التكميم أو السياق.",
-          imgTotal: "المجموع على الكرت", imgSpeed: "السرعة التقديرية", imgContext: "السياق", imgDevice: "الجهاز"
+          imgTotal: "المجموع على الكرت", imgSpeed: "السرعة التقديرية", imgContext: "السياق", imgDevice: "الجهاز",
+          copyText: "انسخ النتيجة كنص",
+          copiedText: "نُسخت النتيجة — الصقها في أي مكان.",
+          kvTitle: "دقة ذاكرة KV",
+          kvHint: "تكميم KV يحرّر مساحة لسياق أطول",
+          gqaLabel: "الانتباه / GQA (رؤوس KV)",
+          gqaTypical: "GQA معتاد (رؤوس KV = الربع)",
+          gqaStrong: "GQA قوي (الثُّمن)",
+          gqaMild: "GQA خفيف (النصف)",
+          gqaMha: "MHA (كل الرؤوس، بدون GQA)",
+          slideLabel: "سقف النافذة المنزلقة",
+          slideOff: "إيقاف (سياق كامل)",
+          kvExplain: "الأساس يفترض GQA معتاداً (رؤوس KV = ربع رؤوس الاستعلام) بدقة f16. ‏q8_0 ينصّف KV تقريباً وq4_0 يربّعها، ونماذج النافذة المنزلقة (مثل بعض Gemma وMistral) تسقف KV عند حجم النافذة. راجع إعدادات نموذجك إن لم تكن متأكداً.",
+          gpuCount: "عدد الكروت (بنفس الحجم)",
+          multiGpuNote: "الطبقات موزعة على {n} كروت: {each} GB لكل كرت = {total} GB مجموعاً، نحو {per} GB على كل كرت لهذا النموذج. السرعة تفترض توسّعاً جزئياً في عرض النطاق (+60% لكل كرت إضافي، بأسلوب tensor parallel)؛ التوزيع الطبقي البسيط قد لا يسرّع التوليد.",
+          multiGpuNote1: "كرت واحد. أضف كروتاً لتوزيع الطبقات على مجموع ذاكرتها.",
+          runTitle: "شغّله: أوامر جاهزة وكلفة الطاقة",
+          runNote: "تُولَّد من نموذجك وسياقك وإعدادات KV وجهازك الحالي — انسخ والصق وشغّل.",
+          copyCmd: "نسخ الأمر",
+          copiedCmd: "نُسخ الأمر.",
+          cmdNoteOffload: "ملاحظة: هذا الإعداد يفرّغ للرام، لذا إعدادات --fit وnum_gpu تتيح لبيئة التشغيل وضع أكبر عدد طبقات ممكن على الكرت؛ توقّع توليداً أبطأ.",
+          cmdNoteFit: "ملاحظة: ‏-ngl 999 وnum_gpu 999 يضعان كل الطبقات على الكرت؛ و--flash-attn on مطلوب لذاكرة KV المكمّمة في llama.cpp.",
+          powerTitle: "استهلاك الطاقة والكلفة الشهرية (تقدير)",
+          wattsLabel: "الواط لكل كرت / جهاز",
+          hoursLabel: "ساعات التشغيل يومياً",
+          priceLabel: "سعر الكهرباء ($/kWh)",
+          powerDraw: "الاستهلاك",
+          powerMonth: "الطاقة شهرياً",
+          powerCost: "الكلفة شهرياً",
+          powerPerM: "كلفة كل مليون توكن",
+          powerNote: "تقدير تقريبي عند الحمل الكامل أثناء التوليد، 30 يوماً في الشهر. لا يشمل الخمول والمعالج والتبريد وبنية تعريفتك — عدّل الواط والساعات والسعر بما يناسب جهازك وفاتورتك.",
+          changelogTitle: "سجل تغييرات قائمة النماذج",
+          changelogNote: "ما تغيّر في قائمة النماذج المدمجة، الأحدث أولاً. التحديث الأسبوعي يضيف مدخلاً هنا كلما أُضيفت نماذج أو حُذفت.",
+          changelogAdded: "أُضيف {n} نموذج",
+          changelogRemoved: "حُذف {n} نموذج",
+          changelogTotal: "حجم القائمة بعد التحديث: {n} نموذجاً",
+          benchTitle: "جرّبتها فعلياً؟ قارن سرعتك",
+          benchNote: "أدخل tok/s التي قستها فعلياً للإعداد الحالي. تُحفظ في هذا المتصفح فقط (بدون خادم)، وتُعرض مقابل التقديرية، ويمكن تصديرها JSON — أو مشاركتها كقضية GitHub لمعايرة التقدير.",
+          benchTpsLabel: "سرعتك المقاسة (tok/s)",
+          benchRuntimeLabel: "بيئة التشغيل",
+          benchNoteLabel: "ملاحظة (اختياري)",
+          benchNotePh: "مثال: Q4_K_M مع flash-attn",
+          benchAdd: "حفظ نتيجتي",
+          benchExport: "تصدير النتائج (JSON)",
+          benchIssue: "مشاركة عبر قضية GitHub ↗",
+          benchErr: "أدخل سرعة مقاسة أكبر من صفر tok/s.",
+          benchOk: "حُفظت — انظر المقارنة أسفل.",
+          benchEmpty: "لا نتائج واقعية محفوظة بعد في هذا المتصفح.",
+          benchColSetup: "الإعداد",
+          benchColEst: "التقديرية",
+          benchColReal: "المقاسة",
+          benchColDiff: "الفرق",
+          benchColRuntime: "بيئة التشغيل",
+          benchDelete: "حذف",
+          embedTitle: "ضمّن الحاسبة وثبّت التطبيق",
+          embedNote: "تكتب عن النماذج المحلية؟ ضمّن الحاسبة في مقالك — تفتح بوضع تضمين نظيف بإعداداتك الحالية ورابط إسناد.",
+          embedLabel: "كود التضمين (iframe)",
+          copyEmbed: "نسخ كود التضمين",
+          copiedEmbed: "نُسخ كود التضمين.",
+          installBtn: "تثبيت التطبيق",
+          installHint: "التثبيت: في الموقع الحي قد يعرض متصفحك «تثبيت التطبيق» (أو الإضافة للشاشة الرئيسية في الجوال) — التطبيق المثبّت يعمل دون اتصال بعد الزيارة الأولى.",
+          embedAttrib: "الحاسبة من",
+          txtModel: "النموذج",
+          txtDevice: "الجهاز",
+          txtVerdict: "الحكم",
+          txtTotal: "المجموع على الكرت",
+          txtSpeed: "السرعة التقديرية",
+          txtContext: "السياق",
+          txtKv: "ذاكرة KV",
+          txtBest: "أفضل تكميم هنا",
+          txtTry: "جرّب إعداد جهازك:"
         },
         zh: {
           title: "本地大模型适配计算器",
@@ -1043,7 +1399,77 @@
           dense: "稠密（全部激活）",
           fActive: "激活参数 (B，MoE 可选)", fActivePh: "稠密",
           vUnified: "超出推荐的统一内存预算 <b>{over} GB</b>——macOS 很可能交换到 SSD，远慢于内存。请减小模型、降低量化或缩短上下文。",
-          imgTotal: "显卡总占用", imgSpeed: "估算速度", imgContext: "上下文", imgDevice: "设备"
+          imgTotal: "显卡总占用", imgSpeed: "估算速度", imgContext: "上下文", imgDevice: "设备",
+          copyText: "复制结果为文本",
+          copiedText: "结果已复制——可粘贴到任意位置。",
+          kvTitle: "KV 缓存精度",
+          kvHint: "量化 KV 可为更长上下文腾出空间",
+          gqaLabel: "注意力 / GQA（KV 头）",
+          gqaTypical: "典型 GQA（KV 头 = ¼）",
+          gqaStrong: "强 GQA（⅛）",
+          gqaMild: "弱 GQA（½）",
+          gqaMha: "MHA（全部头，无 GQA）",
+          slideLabel: "滑动窗口上限",
+          slideOff: "关闭（完整上下文）",
+          kvExplain: "基准假设为典型 GQA（KV 头为查询头的 ¼）+ f16。q8_0 约使 KV 减半，q4_0 约为四分之一；滑动窗口模型（如部分 Gemma/Mistral）将 KV 上限设为窗口大小。不确定时请查模型配置。",
+          gpuCount: "显卡数量（每张相同容量）",
+          multiGpuNote: "层分布在 {n} 张显卡上：每张 {each} GB，共 {total} GB，此模型每张约 {per} GB。速度假设带宽部分扩展（每多一张 +60%，类似张量并行）；单纯层切分解码可能不会加速。",
+          multiGpuNote1: "单显卡。增加显卡可将层分布到其显存总和上。",
+          runTitle: "运行它：现成命令与电费估算",
+          runNote: "根据你当前的模型、上下文、KV 设置和设备生成——复制、粘贴、运行。",
+          copyCmd: "复制命令",
+          copiedCmd: "命令已复制。",
+          cmdNoteOffload: "注意：此配置需卸载到内存，--fit / num_gpu 设置让运行时尽可能多地把层放在显卡上；生成会较慢。",
+          cmdNoteFit: "注意：-ngl 999 / num_gpu 999 将所有层放在显卡上；llama.cpp 中量化 KV 缓存需要 --flash-attn on。",
+          powerTitle: "功耗与每月费用（估算）",
+          wattsLabel: "每张显卡/设备瓦数",
+          hoursLabel: "每天运行小时",
+          priceLabel: "电价 ($/kWh)",
+          powerDraw: "功耗",
+          powerMonth: "每月电量",
+          powerCost: "每月费用",
+          powerPerM: "每百万 token 费用",
+          powerNote: "生成时满载的粗略估算，每月 30 天。不含待机、CPU、散热和电价结构——请按你的设备和账单修改瓦数、小时和电价。",
+          changelogTitle: "模型列表更新日志",
+          changelogNote: "内置模型列表的变更，最新在前。每周刷新在新增或移除模型时会在此追加一条。",
+          changelogAdded: "新增 {n} 个模型",
+          changelogRemoved: "移除 {n} 个模型",
+          changelogTotal: "更新后列表大小：{n} 个模型",
+          benchTitle: "实际试过了？对比你的速度",
+          benchNote: "输入你为当前配置实测的 tok/s。仅保存在此浏览器中（无服务器），与估算值对比展示，可导出 JSON——或作为 GitHub issue 分享以校准估算。",
+          benchTpsLabel: "你的实测速度 (tok/s)",
+          benchRuntimeLabel: "运行时",
+          benchNoteLabel: "备注（可选）",
+          benchNotePh: "例如 Q4_K_M，flash-attn on",
+          benchAdd: "保存我的结果",
+          benchExport: "导出结果 (JSON)",
+          benchIssue: "通过 GitHub issue 分享 ↗",
+          benchErr: "请输入大于 0 的实测速度 (tok/s)。",
+          benchOk: "已保存——见下方对比。",
+          benchEmpty: "此浏览器中尚无保存的实测结果。",
+          benchColSetup: "配置",
+          benchColEst: "估算",
+          benchColReal: "实测",
+          benchColDiff: "差异",
+          benchColRuntime: "运行时",
+          benchDelete: "删除",
+          embedTitle: "嵌入此计算器并安装应用",
+          embedNote: "在写本地大模型？把计算器嵌入你的文章——它会以当前设置在干净的嵌入模式中打开，并带署名链接。",
+          embedLabel: "嵌入代码 (iframe)",
+          copyEmbed: "复制嵌入代码",
+          copiedEmbed: "嵌入代码已复制。",
+          installBtn: "安装应用",
+          installHint: "安装：在正式站点上，浏览器可能会提供“安装应用”（手机上为添加到主屏幕）——安装后首次访问后可离线使用。",
+          embedAttrib: "计算器作者",
+          txtModel: "模型",
+          txtDevice: "设备",
+          txtVerdict: "结论",
+          txtTotal: "显卡总占用",
+          txtSpeed: "估算速度",
+          txtContext: "上下文",
+          txtKv: "KV 缓存",
+          txtBest: "此处最佳量化",
+          txtTry: "测测你自己的配置："
         }
       };
 
@@ -1055,7 +1481,7 @@
       ];
       var CTX_STEPS = [2, 4, 8, 16, 32, 64, 128];
       var KV_K = 0.045;
-      var DEFAULTS = { params: 32, active: 0, quant: "Q4", ctxIdx: 2, reserve: 1.5, vram: 24, ram: 64, deviceName: "", mode: "gpu", bw: 700, ramBw: 60 };
+      var DEFAULTS = { params: 32, active: 0, quant: "Q4", ctxIdx: 2, reserve: 1.5, vram: 24, ram: 64, deviceName: "", mode: "gpu", bw: 700, ramBw: 60, gpus: 1, kvQuant: "f16", gqa: 0.25, slide: 0, watts: 350, hours: 4, price: 0.18 };
       var PUBLIC_URL = "https://wedo911.github.io/local-model-fit-calculator/";
       var MODELS_UPDATED = "2026-12-29";
       /* Device presets: name, mode, memory GB, memory bandwidth GB/s (manufacturer spec).
@@ -1121,10 +1547,21 @@
       ];
       /* MODELS:END */
 
+      /* ============================================================
+         CHANGELOG:START — model-list history (strict JSON).
+         The weekly refresh prepends one entry per update:
+         {date, added:[names], removed:[names], total}.
+         ============================================================ */
+      var CHANGELOG = [
+        {"date": "2026-12-29", "added": ["Qwen3.5-0.8B", "Qwen3.5-2B", "Qwen3.5-4B", "Gemma 4 E2B-it", "Gemma 4 E4B-it", "NVIDIA Nemotron-3.5-Bolt-E4B", "Qwen3.5-9B", "Gemma 4 12B-it", "Qwen3.5-9B Q8_0", "gpt-oss-20b", "LFM2.5-24B-A2B", "Muse-Glimmer-1.5-30B", "Qwen3.8-27B", "Inkling-2-Mini", "Gemma 4 26B-A4B-it", "Gemma 4 31B-it", "Qwen3-Coder-30B-A3B-Instruct", "Qwen3-32B", "Qwen4-35B-A3B", "Llama-3.3-70B-Instruct", "NemoChonk-Nano-95B-A7B-Preview", "gpt-oss-120b", "Ornith-1.5-122B"], "removed": [], "total": 23}
+      ];
+      /* CHANGELOG:END */
+
       var lang = "en"; // English is the default
       var state = Object.assign({}, DEFAULTS);
       state.modelId = null;
       var customModels = [];
+      var benchResults = [];
 
       function $(id) { return document.getElementById(id); }
       function t(key) { return T[lang][key]; }
@@ -1163,7 +1600,10 @@
           localStorage.setItem(STORE_KEY, JSON.stringify({
             lang: lang,
             device: { name: state.deviceName, vram: state.vram, ram: state.ram,
-                      mode: state.mode, bw: state.bw, ramBw: state.ramBw },
+                      mode: state.mode, bw: state.bw, ramBw: state.ramBw,
+                      gpus: state.gpus, watts: state.watts, hours: state.hours, price: state.price },
+            kv: { kvQuant: state.kvQuant, gqa: state.gqa, slide: state.slide },
+            bench: benchResults,
             customModels: customModels
           }));
         } catch (e) { /* storage unavailable: tool still works in-memory */ }
@@ -1181,6 +1621,20 @@
             if (data.device.mode === "apple" || data.device.mode === "gpu") state.mode = data.device.mode;
             if (data.device.bw > 0) state.bw = clamp(data.device.bw, 10, 10000);
             if (data.device.ramBw > 0) state.ramBw = clamp(data.device.ramBw, 5, 2000);
+            if (data.device.gpus > 0) state.gpus = clamp(Math.round(data.device.gpus), 1, 8);
+            if (data.device.watts > 0) state.watts = clamp(data.device.watts, 5, 3000);
+            if (data.device.hours > 0) state.hours = clamp(data.device.hours, 0.1, 24);
+            if (data.device.price >= 0) state.price = clamp(data.device.price, 0, 10);
+          }
+          if (data.kv) {
+            if (["f16", "q8_0", "q4_0"].indexOf(data.kv.kvQuant) >= 0) state.kvQuant = data.kv.kvQuant;
+            if ([0.125, 0.25, 0.5, 1].indexOf(data.kv.gqa) >= 0) state.gqa = data.kv.gqa;
+            if ([0, 4, 8, 16].indexOf(data.kv.slide) >= 0) state.slide = data.kv.slide;
+          }
+          if (Array.isArray(data.bench)) {
+            benchResults = data.bench.filter(function (b) {
+              return b && b.real > 0 && b.est > 0 && typeof b.setup === "string";
+            }).slice(0, 100);
           }
           if (Array.isArray(data.customModels)) {
             customModels = data.customModels.filter(validCustom).slice(0, 200);
@@ -1206,8 +1660,16 @@
         };
       }
 
+      /* KV factor vs the f16 + typical-GQA (¼ KV heads) baseline:
+         q8_0 ≈ 0.53×, q4_0 ≈ 0.28× (incl. scales); GQA scales linearly
+         with the KV-head ratio; sliding window caps effective context. */
+      function kvFactor() {
+        var q = state.kvQuant === "q8_0" ? 0.53 : state.kvQuant === "q4_0" ? 0.28 : 1;
+        return q * (state.gqa / 0.25);
+      }
+      function kvCtx(ctxK) { return state.slide > 0 ? Math.min(ctxK, state.slide) : ctxK; }
       function compute(weights, params, ctxK, reserve, vram, ram) {
-        var kv = KV_K * Math.sqrt(params) * ctxK;
+        var kv = KV_K * Math.sqrt(params) * kvCtx(ctxK) * kvFactor();
         var total = weights + kv + reserve;
         var free = vram - total;
         var overflow = Math.max(0, total - vram);
@@ -1221,9 +1683,13 @@
       }
 
       /* Unified memory is shared with the OS: budget ~75% for the model. */
+      function gpuCount() { return state.mode === "apple" ? 1 : clamp(Math.round(state.gpus) || 1, 1, 8); }
       function effectiveLimit() {
-        return state.mode === "apple" ? state.vram * 0.75 : state.vram;
+        return state.mode === "apple" ? state.vram * 0.75 : state.vram * gpuCount();
       }
+      /* Extra cards: +60% effective bandwidth each (tensor-parallel-like);
+         plain layer-split decode may not speed up — stated in the UI note. */
+      function effectiveBw() { return state.bw * (1 + (gpuCount() - 1) * 0.6); }
       function activeOf(params, active) {
         return active > 0 && active < params ? active : params;
       }
@@ -1250,7 +1716,7 @@
         } else {
           var gpuBytes = activeWeights * r.gpuShare + kvRead;
           var ramBytes = activeWeights * (1 - r.gpuShare);
-          time = gpuBytes / state.bw + ramBytes / state.ramBw;
+          time = gpuBytes / effectiveBw() + ramBytes / state.ramBw;
         }
         time += 0.0025;
         return 0.8 / time;
@@ -1478,6 +1944,30 @@
       bindNumber("activeNum", function (v) { state.active = v; }, 0, 500);
       bindNumber("bwNum", function (v) { state.bw = v; $("presetSelect").value = ""; saveLocal(); }, 10, 10000);
       bindNumber("ramBwNum", function (v) { state.ramBw = v; saveLocal(); }, 5, 2000);
+      bindNumber("wattsNum", function (v) { state.watts = v; saveLocal(); }, 5, 3000);
+      bindNumber("hoursNum", function (v) { state.hours = v; saveLocal(); }, 0.1, 24);
+      bindNumber("priceNum", function (v) { state.price = v; saveLocal(); }, 0, 10);
+      $("gpuCount").addEventListener("change", function (e) {
+        state.gpus = clamp(parseInt(e.target.value, 10) || 1, 1, 8);
+        saveLocal(); update();
+      });
+      $("gqaSelect").addEventListener("change", function (e) {
+        state.gqa = parseFloat(e.target.value) || 0.25;
+        saveLocal(); update();
+      });
+      $("slideSelect").addEventListener("change", function (e) {
+        state.slide = parseInt(e.target.value, 10) || 0;
+        saveLocal(); update();
+      });
+      Array.prototype.forEach.call(document.querySelectorAll("#kvQuantControl button"), function (b) {
+        b.addEventListener("click", function () {
+          state.kvQuant = b.dataset.kvq;
+          Array.prototype.forEach.call(document.querySelectorAll("#kvQuantControl button"), function (x) {
+            x.setAttribute("aria-pressed", x === b ? "true" : "false");
+          });
+          saveLocal(); update();
+        });
+      });
 
       /* ---------- device mode + presets ---------- */
       function buildPresetOptions() {
@@ -1510,6 +2000,7 @@
         $("vramLabel").textContent = apple ? t("vramUnified") : t("vram");
         $("bwLabel").textContent = apple ? t("vramUnified") + " GB/s" : t("bwGpu");
         $("ramBwWrap").style.display = apple ? "none" : "";
+        $("multiGpuWrap").style.display = apple ? "none" : "";
         var note = $("unifiedNote");
         note.hidden = !apple;
         note.textContent = apple ? t("unifiedNote") : "";
@@ -1567,6 +2058,15 @@
         $("activeNum").value = state.active || 0;
         $("bwNum").value = state.bw;
         $("ramBwNum").value = state.ramBw;
+        $("gpuCount").value = String(gpuCount());
+        $("gqaSelect").value = String(state.gqa);
+        $("slideSelect").value = String(state.slide);
+        $("wattsNum").value = state.watts;
+        $("hoursNum").value = state.hours;
+        $("priceNum").value = state.price;
+        Array.prototype.forEach.call(document.querySelectorAll("#kvQuantControl button"), function (b) {
+          b.setAttribute("aria-pressed", b.dataset.kvq === state.kvQuant ? "true" : "false");
+        });
         updateModeUI();
         paintAllSliders();
       }
@@ -1675,6 +2175,8 @@
         buildPresetOptions();
         buildCompareOptions();
         updateModeUI();
+        renderChangelog();
+        renderBench();
       }
       Array.prototype.forEach.call(document.querySelectorAll(".lang-switch button"), function (b) {
         b.addEventListener("click", function () {
@@ -1691,7 +2193,9 @@
           state.mode === "apple" ? t("chipUnified") : t("chipVram");
         $("chipVram").textContent = state.mode === "apple"
           ? fmtTrim(state.vram) + " GB (" + fmtTrim(effectiveLimit()) + " GB)"
-          : fmtTrim(state.vram) + " GB VRAM";
+          : gpuCount() > 1
+            ? gpuCount() + " × " + fmtTrim(state.vram) + " = " + fmtTrim(effectiveLimit()) + " GB VRAM"
+            : fmtTrim(state.vram) + " GB VRAM";
         $("chipRam").textContent = fmtTrim(state.ram) + " GB";
         var chip = $("chipDevice");
         if (state.deviceName && state.deviceName.trim()) {
@@ -1729,7 +2233,8 @@
           }
           return t("hintNoQuant");
         }
-        var perK = KV_K * Math.sqrt(state.params);
+        if (state.slide > 0) return t("hintCtxMax");
+        var perK = KV_K * Math.sqrt(state.params) * kvFactor();
         var maxCtxK = (effectiveLimit() - r.weights - state.reserve) / perK;
         if (maxCtxK >= 128) return t("hintCtxMax");
         return fill(t("hintCtx"), { ctx: Math.max(2, Math.floor(maxCtxK)) });
@@ -1819,7 +2324,7 @@
         $("eqWeights").innerHTML = model
           ? esc(t("actualFile")) + " " + fileGB(model.bytes).toFixed(2) + " GB = <b>" + fmt(r.weights) + " GiB</b>"
           : fmtTrim(state.params) + " × " + fmtTrim(q.bits) + " ÷ 8 = <b>" + fmt(r.weights) + " GB</b>";
-        $("eqKv").innerHTML = "0.045 × √" + fmtTrim(state.params) + " × " + ctxK + " = <b>" + fmt(r.kv) + " GB</b>";
+        $("eqKv").innerHTML = "0.045 × √" + fmtTrim(state.params) + " × " + kvCtx(ctxK) + " × " + kvFactor().toFixed(2) + " (" + state.kvQuant + ") = <b>" + fmt(r.kv) + " GB</b>";
         $("eqReserve").innerHTML = "<b>" + fmt(state.reserve) + " GB</b>";
         $("eqTotal").innerHTML = fmt(r.weights) + " + " + fmt(r.kv) + " + " + fmt(state.reserve) + " = <b>" + fmt(r.total) + " GB</b>";
 
@@ -1842,6 +2347,10 @@
 
         refreshModelRows();
         renderCompare();
+        renderRun();
+        renderBench();
+        renderEmbedCode();
+        updateMultiGpuNote(r);
         syncShareUrl();
       }
 
@@ -1925,6 +2434,10 @@
                        model.activeParams || 0, model.quantLabel || ""].join("|"));
         }
         p.set("cmp", compareIds.a + "," + compareIds.b);
+        p.set("gpus", gpuCount());
+        p.set("kvq", state.kvQuant);
+        p.set("gqa", state.gqa);
+        p.set("slide", state.slide);
         return p;
       }
       function buildShareUrl() { return PUBLIC_URL + "?" + shareParams().toString(); }
@@ -1939,6 +2452,7 @@
       function parseUrlParams() {
         try {
           var p = new URLSearchParams(window.location.search);
+          if (p.get("embed") === "1") document.body.classList.add("embed");
           if (!p.has("vram") && !p.has("model") && !p.has("lang") && !p.has("cm")) return;
           if (p.get("lang") && T[p.get("lang")]) lang = p.get("lang");
           if (p.get("mode") === "apple" || p.get("mode") === "gpu") state.mode = p.get("mode");
@@ -1954,6 +2468,10 @@
           num("reserve", 0, 4, function (v) { state.reserve = v; });
           num("params", 0.1, 500, function (v) { state.params = v; });
           num("active", 0, 500, function (v) { state.active = v; });
+          num("gpus", 1, 8, function (v) { state.gpus = Math.round(v); });
+          if (["f16", "q8_0", "q4_0"].indexOf(p.get("kvq")) >= 0) state.kvQuant = p.get("kvq");
+          num("gqa", 0.125, 1, function (v) { if ([0.125, 0.25, 0.5, 1].indexOf(v) >= 0) state.gqa = v; });
+          num("slide", 0, 16, function (v) { if ([0, 4, 8, 16].indexOf(v) >= 0) state.slide = v; });
           var ctx = parseFloat(p.get("ctx"));
           var ci = CTX_STEPS.indexOf(ctx);
           if (ci >= 0) state.ctxIdx = ci;
@@ -2092,6 +2610,220 @@
           setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
         }
       });
+
+      function copyText(text, msgEl, msg) {
+        function done() { if (msgEl) msgEl.textContent = msg; }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(done, function () { fallbackCopy(text); done(); });
+        } else { fallbackCopy(text); done(); }
+      }
+      function modelLabel() {
+        var m = state.modelId ? modelById(state.modelId) : null;
+        return m ? m.name + (m.quantLabel ? " " + m.quantLabel : "")
+                 : fmtTrim(state.params) + "B " + state.quant;
+      }
+      function deviceLabel() {
+        if (state.deviceName && state.deviceName.trim()) return state.deviceName.trim();
+        return state.mode === "apple" ? fmtTrim(state.vram) + " GB unified"
+          : (gpuCount() > 1 ? gpuCount() + " × " : "") + fmtTrim(state.vram) + " GB VRAM";
+      }
+
+      /* ---------- copy result as text ---------- */
+      $("copyTextBtn").addEventListener("click", function () {
+        if (!lastResult) return;
+        var r = lastResult.r;
+        var rec = bestQuant(state.params, state.active);
+        var lines = [
+          "Local LLM Fit Calculator — " + t("status")[r.status],
+          t("txtModel") + ": " + modelLabel(),
+          t("txtDevice") + ": " + deviceLabel() + " · RAM " + fmtTrim(state.ram) + " GB",
+          t("txtTotal") + ": " + fmt(r.total) + " / " + fmtTrim(lastResult.limit) + " GB",
+          t("txtSpeed") + ": ~" + fmtTps(lastResult.tps) + " tok/s",
+          t("txtContext") + ": " + lastResult.ctxK + "K · " + t("txtKv") + ": " + state.kvQuant,
+          t("txtBest") + ": " + (rec.quant ? rec.quant + " @ " + rec.ctxK + "K" : "Q4 (" + rec.share + "%)"),
+          t("txtTry") + " " + buildShareUrl(),
+          "by @waleedbajaman"
+        ];
+        copyText(lines.join("\n"), $("actionsMsg"), t("copiedText"));
+      });
+
+      /* ---------- multi-GPU note ---------- */
+      function updateMultiGpuNote(r) {
+        var el = $("multiGpuNote");
+        if (!el) return;
+        el.textContent = gpuCount() > 1
+          ? fill(t("multiGpuNote"), { n: gpuCount(), each: fmtTrim(state.vram),
+              total: fmtTrim(effectiveLimit()), per: fmt(r.total / gpuCount()) })
+          : t("multiGpuNote1");
+      }
+
+      /* ---------- run commands + power ---------- */
+      function renderRun() {
+        if (!lastResult) return;
+        var r = lastResult.r, model = lastResult.model;
+        var ctxTokens = lastResult.ctxK * 1024;
+        var file = model && model.file
+          ? model.file.replace(/ \(\d+ parts\)$/, "")
+          : "model-" + fmtTrim(state.params) + "B-" + state.quant + ".gguf";
+        var llama = "llama-server -m " + file +
+          " -c " + ctxTokens +
+          " -ngl 999 --flash-attn on" +
+          " --cache-type-k " + state.kvQuant + " --cache-type-v " + state.kvQuant +
+          (gpuCount() > 1 ? " --tensor-split " + Array(gpuCount()).fill("1").join(",") : "") +
+          (r.overflow > 0 ? " --fit on" : "");
+        $("llamaCmd").textContent = llama;
+        var ollama;
+        if (model && model.url) {
+          var repo = model.url.replace("https://huggingface.co/", "");
+          ollama = "OLLAMA_CONTEXT_LENGTH=" + ctxTokens +
+            " ollama run hf.co/" + repo + ":" + (model.quantLabel || state.quant);
+        } else {
+          ollama = "printf 'FROM ./" + file + "\\nPARAMETER num_ctx " + ctxTokens +
+            "\\nPARAMETER num_gpu 999\\n' > Modelfile" +
+            "\nollama create my-model -f Modelfile && ollama run my-model";
+        }
+        $("ollamaCmd").textContent = ollama;
+        $("cmdNote").textContent = r.overflow > 0 ? t("cmdNoteOffload") : t("cmdNoteFit");
+        var draw = state.watts * gpuCount();
+        var kwh = (draw / 1000) * state.hours * 30;
+        var cost = kwh * state.price;
+        var tokens = lastResult.tps * 3600 * state.hours * 30;
+        $("powerDrawVal").textContent = Math.round(draw) + " W";
+        $("powerMonthVal").textContent = fmt(kwh) + " kWh";
+        $("powerCostVal").textContent = "$" + cost.toFixed(2);
+        $("powerPerMVal").textContent = tokens > 0 ? "$" + (cost / (tokens / 1e6)).toFixed(3) : "–";
+      }
+      $("copyLlamaBtn").addEventListener("click", function () {
+        copyText($("llamaCmd").textContent, $("cmdNote"), t("copiedCmd"));
+      });
+      $("copyOllamaBtn").addEventListener("click", function () {
+        copyText($("ollamaCmd").textContent, $("cmdNote"), t("copiedCmd"));
+      });
+
+      /* ---------- changelog ---------- */
+      function renderChangelog() {
+        var wrap = $("changelogList");
+        if (!wrap) return;
+        wrap.innerHTML = CHANGELOG.map(function (e) {
+          var html = '<div class="changelog-entry"><span class="changelog-date">' + esc(e.date) + "</span>";
+          if (e.added && e.added.length) {
+            html += '<p class="changelog-names"><b>' + esc(fill(t("changelogAdded"), { n: e.added.length })) +
+              ':</b> <span class="mono">' + esc(e.added.join(", ")) + "</span></p>";
+          }
+          if (e.removed && e.removed.length) {
+            html += '<p class="changelog-names"><b>' + esc(fill(t("changelogRemoved"), { n: e.removed.length })) +
+              ':</b> <span class="mono">' + esc(e.removed.join(", ")) + "</span></p>";
+          }
+          if (e.total) {
+            html += '<p class="changelog-names">' + esc(fill(t("changelogTotal"), { n: e.total })) + "</p>";
+          }
+          return html + "</div>";
+        }).join("");
+      }
+
+      /* ---------- community results (local only, exportable) ---------- */
+      function renderBench() {
+        var wrap = $("benchListWrap");
+        if (!wrap) return;
+        if (!benchResults.length) {
+          wrap.innerHTML = '<p class="pnote" style="margin:12px 0 0">' + esc(t("benchEmpty")) + "</p>";
+        } else {
+          var rows = benchResults.map(function (b, i) {
+            var diff = ((b.real - b.est) / b.est) * 100;
+            return "<tr><td>" + esc(b.setup) + '<br><span style="color:var(--faint);font-size:12.5px">' +
+              esc(b.date || "") + (b.note ? " · " + esc(b.note) : "") + "</span></td>" +
+              '<td class="num">~' + fmtTps(b.est) + '</td><td class="num">' + fmtTps(b.real) + "</td>" +
+              '<td class="num ' + (diff >= 0 ? "diff-up" : "diff-down") + '">' +
+              (diff >= 0 ? "+" : "") + diff.toFixed(0) + "%</td>" +
+              "<td>" + esc(b.runtime || "") + "</td>" +
+              '<td><button type="button" class="ghost-btn" data-bench-del="' + i + '">' +
+              esc(t("benchDelete")) + "</button></td></tr>";
+          }).join("");
+          wrap.innerHTML = '<table class="bench-table"><thead><tr><th>' +
+            esc(t("benchColSetup")) + "</th><th>" + esc(t("benchColEst")) + "</th><th>" +
+            esc(t("benchColReal")) + "</th><th>" + esc(t("benchColDiff")) + "</th><th>" +
+            esc(t("benchColRuntime")) + "</th><th></th></tr></thead><tbody>" + rows + "</tbody></table>";
+          Array.prototype.forEach.call(wrap.querySelectorAll("[data-bench-del]"), function (btn) {
+            btn.addEventListener("click", function () {
+              benchResults.splice(parseInt(btn.getAttribute("data-bench-del"), 10), 1);
+              saveLocal(); renderBench();
+            });
+          });
+        }
+        var setup = modelLabel() + " on " + deviceLabel();
+        var body = "Setup: " + setup + "\nContext: " + (lastResult ? lastResult.ctxK : "?") +
+          "K, KV: " + state.kvQuant + "\nEstimated: ~" +
+          (lastResult ? fmtTps(lastResult.tps) : "?") + " tok/s\nMeasured: ___ tok/s\nRuntime: ___";
+        $("benchIssueLink").href = "https://github.com/wedo911/local-model-fit-calculator/issues/new?title=" +
+          encodeURIComponent("[bench] " + setup) + "&body=" + encodeURIComponent(body);
+      }
+      $("benchForm").addEventListener("submit", function (e) {
+        e.preventDefault();
+        var real = parseFloat($("benchTps").value);
+        var msg = $("benchMsg");
+        if (!(real > 0) || real > 5000 || !lastResult) {
+          msg.textContent = t("benchErr"); msg.className = "form-msg err"; return;
+        }
+        benchResults.unshift({
+          setup: modelLabel() + " · " + deviceLabel() + " · " + lastResult.ctxK + "K · KV " + state.kvQuant,
+          est: Math.round(lastResult.tps * 10) / 10,
+          real: real,
+          runtime: $("benchRuntime").value,
+          note: $("benchNoteInput").value.trim().slice(0, 80),
+          date: new Date().toISOString().slice(0, 10)
+        });
+        benchResults = benchResults.slice(0, 100);
+        saveLocal(); renderBench();
+        msg.textContent = t("benchOk"); msg.className = "form-msg ok";
+        $("benchTps").value = ""; $("benchNoteInput").value = "";
+      });
+      $("benchExportBtn").addEventListener("click", function () {
+        var payload = JSON.stringify({
+          app: "llm-fit-calculator", exportedBy: "Waled Bajaman (@waleedbajaman)",
+          results: benchResults
+        }, null, 2);
+        var blob = new Blob([payload], { type: "application/json" });
+        var a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "llm-fit-my-benchmarks.json";
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
+      });
+
+      /* ---------- embed code + PWA install/offline ---------- */
+      function renderEmbedCode() {
+        var el = $("embedCode");
+        if (!el) return;
+        el.value = '<iframe src="' + buildShareUrl() + '&embed=1" width="100%" height="820" ' +
+          'style="border:1px solid #dde4ea;border-radius:16px" loading="lazy" ' +
+          'title="Local LLM Fit Calculator by @waleedbajaman"></iframe>';
+      }
+      $("copyEmbedBtn").addEventListener("click", function () {
+        copyText($("embedCode").value, $("embedMsg"), t("copiedEmbed"));
+      });
+      var deferredInstall = null;
+      window.addEventListener("beforeinstallprompt", function (e) {
+        e.preventDefault();
+        deferredInstall = e;
+        $("installBtn").hidden = false;
+      });
+      $("installBtn").addEventListener("click", function () {
+        if (!deferredInstall) return;
+        deferredInstall.prompt();
+        deferredInstall.userChoice.then(function () {
+          deferredInstall = null;
+          $("installBtn").hidden = true;
+        });
+      });
+      /* Offline: sw.js sits next to index.html on GitHub Pages. Registration
+         is host-gated and failure-tolerant (sandboxed embeds skip it). */
+      try {
+        if ("serviceWorker" in navigator && window.location.hostname === "wedo911.github.io") {
+          window.addEventListener("load", function () {
+            navigator.serviceWorker.register("sw.js").catch(function () { /* offline is a bonus */ });
+          });
+        }
+      } catch (e) { /* ignore */ }
 
       loadLocal();
       parseUrlParams();
