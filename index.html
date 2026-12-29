@@ -1,0 +1,1387 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light" />
+    <meta name="description" content="Check whether a local LLM fits your GPU VRAM, fits tightly, or needs RAM offload — with real GGUF file sizes. By Waled Bajaman (@waleedbajaman)." />
+    <link rel="icon" href="data:," />
+    <title>Local LLM Fit Calculator</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg: #f3f5f7;
+        --card: #ffffff;
+        --ink: #17202a;
+        --muted: #5b6b7a;
+        --faint: #8494a3;
+        --line: #dde4ea;
+        --accent: #0b7a5c;
+        --accent-dark: #085c45;
+        --accent-soft: #e5f3ee;
+        --blue: #2f7fc4;
+        --orange: #e8930c;
+        --free: #e4eaef;
+        --green: #0b7a5c;
+        --green-bg: #e5f3ee;
+        --amber: #9a5b00;
+        --amber-bg: #fdf1dc;
+        --red: #b3261e;
+        --red-bg: #fdecea;
+        --radius: 16px;
+        --shadow: 0 1px 2px rgba(23, 32, 42, 0.05), 0 8px 24px rgba(23, 32, 42, 0.05);
+      }
+      * { box-sizing: border-box; }
+      html { -webkit-text-size-adjust: 100%; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: "IBM Plex Sans", "IBM Plex Sans Arabic", "PingFang SC", "Microsoft YaHei", "Segoe UI", Tahoma, sans-serif;
+        font-size: 16px;
+        line-height: 1.65;
+        padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+      }
+      html[lang="ar"] body { font-family: "IBM Plex Sans Arabic", "IBM Plex Sans", "Segoe UI", Tahoma, sans-serif; }
+      .mono { font-family: "IBM Plex Mono", ui-monospace, monospace; }
+      .wrap { max-width: 1080px; margin: 0 auto; padding: 20px 16px 40px; }
+
+      header { padding: 6px 2px 18px; }
+      .topbar {
+        display: flex; align-items: center; justify-content: space-between;
+        gap: 10px; flex-wrap: wrap; margin-bottom: 14px;
+      }
+      .brand { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 13px; color: var(--muted); }
+      .host-chip {
+        display: inline-flex; align-items: center; gap: 7px;
+        background: var(--ink); color: #d7f5e8;
+        padding: 3px 12px; border-radius: 999px;
+        font-family: "IBM Plex Mono", monospace; font-size: 13px; direction: ltr;
+      }
+      .host-chip .dot { width: 7px; height: 7px; border-radius: 50%; background: #2fd48c; }
+      .keep { font-family: "IBM Plex Mono", monospace; font-size: 13px; direction: ltr; }
+      .lang-switch {
+        display: inline-flex; background: var(--card); border: 1px solid var(--line);
+        border-radius: 999px; padding: 3px; gap: 2px;
+      }
+      .lang-switch button {
+        border: none; background: none; font: inherit; font-size: 13.5px; font-weight: 600;
+        color: var(--muted); border-radius: 999px; padding: 6px 14px; cursor: pointer; min-height: 36px;
+      }
+      .lang-switch button[aria-pressed="true"] { background: var(--ink); color: #fff; }
+      .lang-switch button:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+
+      h1 { font-size: clamp(26px, 5vw, 36px); line-height: 1.3; margin: 0 0 6px; font-weight: 700; }
+      .sub { margin: 0; color: var(--muted); max-width: 680px; }
+      .spec-chips { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
+      .spec-chip {
+        background: var(--card); border: 1px solid var(--line); border-radius: 10px;
+        padding: 5px 12px; font-size: 13.5px; color: var(--muted);
+      }
+      .spec-chip b { color: var(--ink); font-family: "IBM Plex Mono", monospace; font-weight: 600; direction: ltr; unicode-bidi: embed; }
+
+      .author-bar {
+        display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+        margin-top: 16px; background: var(--card); border: 1px solid var(--line);
+        border-radius: 14px; padding: 12px 16px; box-shadow: var(--shadow);
+      }
+      .author-bar .who { font-size: 14.5px; color: var(--muted); margin-inline-end: auto; }
+      .author-bar .who b { color: var(--ink); }
+      .author-link {
+        display: inline-flex; align-items: center; gap: 8px;
+        border: 1.5px solid var(--line); border-radius: 999px; padding: 7px 16px;
+        color: var(--ink); text-decoration: none; font-weight: 600; font-size: 14px;
+        min-height: 40px; direction: ltr;
+      }
+      .author-link:hover { border-color: var(--accent); color: var(--accent-dark); }
+      .author-link:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+      .author-link svg { width: 16px; height: 16px; flex: none; }
+
+      .mini-bar {
+        display: none;
+        position: sticky; top: 10px; z-index: 30;
+        align-items: center; justify-content: space-between; gap: 10px;
+        background: var(--card); border: 1px solid var(--line); border-radius: 12px;
+        padding: 8px 14px; margin-bottom: 14px; box-shadow: var(--shadow);
+        font-weight: 600; font-size: 15px;
+      }
+      .mini-bar .v { display: inline-flex; align-items: center; gap: 8px; }
+      .mini-bar .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--green); flex: none; }
+      .mini-bar .nums { font-family: "IBM Plex Mono", monospace; font-size: 13.5px; color: var(--muted); direction: ltr; }
+
+      .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; align-items: start; }
+      .card {
+        background: var(--card); border: 1px solid var(--line);
+        border-radius: var(--radius); box-shadow: var(--shadow);
+        padding: 20px;
+      }
+      .card h2 { font-size: 17px; margin: 0; font-weight: 700; }
+      .card-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 6px; flex-wrap: wrap; }
+      .reset-btn {
+        border: 1px solid var(--line); background: #fff; color: var(--muted);
+        border-radius: 9px; padding: 6px 12px; font: inherit; font-size: 13px;
+        cursor: pointer; min-height: 36px;
+      }
+      .reset-btn:hover { color: var(--accent-dark); border-color: var(--accent); }
+
+      .field { padding: 14px 0 4px; border-top: 1px solid #eef2f5; }
+      .field:first-of-type { border-top: none; }
+      .field-label {
+        display: flex; align-items: baseline; justify-content: space-between; gap: 10px;
+        font-weight: 600; font-size: 15px; margin-bottom: 2px; flex-wrap: wrap;
+      }
+      .field-label .hint { font-weight: 400; font-size: 12.5px; color: var(--faint); }
+      .value-box {
+        display: inline-flex; align-items: center; gap: 4px;
+        border: 1px solid var(--line); border-radius: 9px; padding: 2px 8px;
+        background: #fbfcfd; direction: ltr;
+      }
+      .value-box input {
+        width: 56px; border: none; background: none; outline: none;
+        font-family: "IBM Plex Mono", monospace; font-size: 16px; font-weight: 600;
+        color: var(--ink); text-align: center; min-height: 36px; padding: 0;
+        -moz-appearance: textfield; appearance: textfield;
+      }
+      .value-box input::-webkit-outer-spin-button,
+      .value-box input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+      .value-box .unit { font-family: "IBM Plex Mono", monospace; font-size: 12.5px; color: var(--faint); }
+      .value-static {
+        font-family: "IBM Plex Mono", monospace; font-size: 16px; font-weight: 600;
+        background: #fbfcfd; border: 1px solid var(--line); border-radius: 9px;
+        padding: 5px 12px; direction: ltr; min-height: 36px; display: inline-flex; align-items: center;
+      }
+      .text-input {
+        width: 100%; border: 1px solid var(--line); border-radius: 10px;
+        padding: 10px 12px; font: inherit; font-size: 15px; color: var(--ink);
+        background: #fbfcfd; min-height: 44px; margin-top: 6px;
+      }
+      .text-input:focus-visible { outline: 2px solid var(--blue); outline-offset: 1px; }
+      .saved-note { font-size: 12.5px; color: var(--faint); margin: 10px 0 0; }
+      .saved-note .ok { color: var(--accent-dark); font-weight: 600; }
+
+      .slider-row { direction: ltr; padding: 4px 2px 0; }
+      input[type="range"] {
+        -webkit-appearance: none; appearance: none;
+        width: 100%; height: 36px; background: transparent; cursor: pointer; margin: 0;
+        --fill: 50%;
+      }
+      input[type="range"]::-webkit-slider-runnable-track {
+        height: 6px; border-radius: 3px;
+        background: linear-gradient(to right, var(--accent) var(--fill), var(--free) var(--fill));
+      }
+      input[type="range"]::-webkit-slider-thumb {
+        -webkit-appearance: none; appearance: none;
+        width: 24px; height: 24px; border-radius: 50%;
+        background: #fff; border: 2.5px solid var(--accent);
+        margin-top: -9px; box-shadow: 0 1px 4px rgba(23, 32, 42, 0.25);
+      }
+      input[type="range"]::-moz-range-track {
+        height: 6px; border-radius: 3px;
+        background: linear-gradient(to right, var(--accent) var(--fill), var(--free) var(--fill));
+      }
+      input[type="range"]::-moz-range-thumb {
+        width: 20px; height: 20px; border-radius: 50%;
+        background: #fff; border: 2.5px solid var(--accent);
+        box-shadow: 0 1px 4px rgba(23, 32, 42, 0.25);
+      }
+      input[type="range"]:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; border-radius: 8px; }
+      .ticks {
+        display: flex; justify-content: space-between; direction: ltr;
+        font-family: "IBM Plex Mono", monospace; font-size: 11.5px; color: var(--faint);
+        padding: 0 2px; margin-top: -4px;
+      }
+      .ticks span.on { color: var(--accent-dark); font-weight: 600; }
+
+      .quant-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 8px; }
+      .quant-btn {
+        border: 1.5px solid var(--line); background: #fff; border-radius: 12px;
+        padding: 9px 4px 7px; cursor: pointer; font: inherit; min-height: 58px;
+        display: flex; flex-direction: column; align-items: center; gap: 0;
+        transition: border-color 0.12s, background 0.12s;
+      }
+      .quant-btn .qname { font-family: "IBM Plex Mono", monospace; font-weight: 600; font-size: 16px; direction: ltr; }
+      .quant-btn .qbits { font-size: 12px; color: var(--muted); }
+      .quant-btn:hover { border-color: var(--accent); }
+      .quant-btn[aria-pressed="true"] {
+        border-color: var(--accent); background: var(--accent-soft);
+        box-shadow: inset 0 0 0 1px var(--accent);
+      }
+      .quant-btn[aria-pressed="true"] .qname { color: var(--accent-dark); }
+      .quant-btn:focus-visible, .reset-btn:focus-visible, .preset-row:focus-visible {
+        outline: 2px solid var(--blue); outline-offset: 2px;
+      }
+
+      .result { position: sticky; top: 16px; }
+      .verdict {
+        border-radius: 14px; padding: 16px 18px 14px; margin-bottom: 16px;
+        background: var(--green-bg); transition: background 0.2s;
+      }
+      .verdict.tight { background: var(--amber-bg); }
+      .verdict.offload, .verdict.over { background: var(--red-bg); }
+      .verdict-title {
+        font-size: 24px; font-weight: 700; line-height: 1.35; margin: 0;
+        display: flex; align-items: center; gap: 10px;
+      }
+      .verdict-title .vdot { width: 13px; height: 13px; border-radius: 50%; background: var(--green); flex: none; }
+      .verdict.tight .vdot { background: var(--orange); }
+      .verdict.offload .vdot, .verdict.over .vdot { background: var(--red); }
+      .verdict p { margin: 6px 0 0; font-size: 14.5px; color: #33424f; }
+      .verdict p b { font-family: "IBM Plex Mono", monospace; direction: ltr; unicode-bidi: embed; white-space: nowrap; }
+
+      .total-row {
+        display: flex; align-items: baseline; justify-content: space-between; gap: 10px;
+        margin-bottom: 8px; flex-wrap: wrap;
+      }
+      .total-row .lbl { color: var(--muted); font-size: 14px; }
+      .total-nums { font-family: "IBM Plex Mono", monospace; direction: ltr; }
+      .total-nums .big { font-size: 30px; font-weight: 600; }
+      .total-nums .of { color: var(--faint); font-size: 15px; }
+      .total-nums .pct {
+        font-size: 13px; font-weight: 600; border-radius: 999px;
+        padding: 2px 10px; margin-inline-start: 6px; background: var(--accent-soft); color: var(--accent-dark);
+        vertical-align: 4px;
+      }
+      .total-nums .pct.tight { background: var(--amber-bg); color: var(--amber); }
+      .total-nums .pct.offload, .total-nums .pct.over { background: var(--red-bg); color: var(--red); }
+
+      .bar-wrap { position: relative; margin-top: 22px; direction: ltr; }
+      .bar {
+        display: flex; height: 30px; border-radius: 9px; overflow: hidden;
+        background: var(--free); border: 1px solid var(--line);
+      }
+      .seg { height: 100%; min-width: 0; transition: width 0.25s ease; }
+      .seg.weights { background: var(--accent); }
+      .seg.kv { background: var(--blue); }
+      .seg.reserve { background: var(--orange); }
+      .seg.free { background: var(--free); }
+      .overflow-hatch {
+        position: absolute; top: 0; height: 30px; pointer-events: none;
+        background: repeating-linear-gradient(
+          -45deg, rgba(179, 38, 30, 0.28) 0 6px, rgba(179, 38, 30, 0.05) 6px 12px
+        );
+      }
+      .vram-marker {
+        position: absolute; top: -6px; height: 42px; width: 2.5px;
+        background: var(--ink); border-radius: 2px; pointer-events: none;
+      }
+      .vram-marker .marker-label {
+        position: absolute; top: -20px; left: 50%; transform: translateX(-50%);
+        white-space: nowrap; font-size: 12px; font-weight: 600; color: var(--ink);
+      }
+      .vram-marker .marker-label .mono { direction: ltr; unicode-bidi: embed; }
+      .legend {
+        display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 10px;
+        font-size: 13.5px; color: var(--muted);
+      }
+      .legend .item { display: inline-flex; align-items: center; gap: 6px; }
+      .legend .sw { width: 11px; height: 11px; border-radius: 3px; flex: none; }
+      .legend b { color: var(--ink); font-family: "IBM Plex Mono", monospace; font-weight: 600; direction: ltr; unicode-bidi: embed; }
+
+      .breakdown { margin-top: 18px; border-top: 1px solid #eef2f5; padding-top: 12px; }
+      .breakdown h3 { font-size: 14.5px; margin: 0 0 8px; font-weight: 700; }
+      .brow {
+        display: flex; align-items: baseline; justify-content: space-between; gap: 12px;
+        padding: 5px 0; font-size: 14.5px;
+      }
+      .brow .blabel { color: var(--muted); flex: none; }
+      .brow .beq {
+        font-family: "IBM Plex Mono", monospace; font-size: 13px; color: var(--faint);
+        direction: ltr; text-align: end; overflow-wrap: anywhere;
+      }
+      .brow .beq b { color: var(--ink); font-size: 14.5px; }
+      .brow.total { border-top: 1px dashed var(--line); margin-top: 6px; padding-top: 10px; font-weight: 700; }
+      .brow.total .blabel { color: var(--ink); }
+      .kv-note { font-size: 12.5px; color: var(--faint); margin: 8px 0 0; }
+
+      .hint-box {
+        margin-top: 16px; background: #f7faf9; border: 1px solid var(--accent-soft);
+        border-radius: 12px; padding: 11px 14px; font-size: 14px; color: #2c3e4a;
+      }
+      .hint-box b { font-family: "IBM Plex Mono", monospace; direction: ltr; unicode-bidi: embed; white-space: nowrap; }
+
+      .presets { margin-top: 18px; }
+      .presets .pnote { color: var(--muted); font-size: 13.5px; margin: 2px 0 12px; }
+      .preset-list { display: flex; flex-direction: column; gap: 8px; }
+      .preset-row {
+        width: 100%; text-align: start; font: inherit; cursor: pointer;
+        background: #fff; border: 1.5px solid var(--line); border-radius: 13px;
+        padding: 12px 16px; min-height: 58px;
+        display: grid; grid-template-columns: 1.6fr 1fr auto;
+        align-items: center; gap: 8px 14px;
+        transition: border-color 0.12s, background 0.12s;
+      }
+      .preset-row:hover { border-color: var(--accent); }
+      .preset-row.active { border-color: var(--accent); background: var(--accent-soft); box-shadow: inset 0 0 0 1px var(--accent); }
+      .preset-name { font-weight: 700; font-size: 16px; min-width: 0; overflow-wrap: anywhere; }
+      .preset-name .mono { direction: ltr; unicode-bidi: embed; }
+      .preset-cell { font-size: 13px; color: var(--muted); }
+      .preset-cell b {
+        display: block; color: var(--ink); font-family: "IBM Plex Mono", monospace;
+        font-size: 15px; font-weight: 600; direction: ltr; text-align: start;
+      }
+      .badge {
+        font-size: 13px; font-weight: 700; border-radius: 999px; padding: 4px 13px;
+        white-space: nowrap; justify-self: end;
+      }
+      .badge.ok { background: var(--green-bg); color: var(--green); }
+      .badge.tight { background: var(--amber-bg); color: var(--amber); }
+      .badge.offload { background: var(--red-bg); color: var(--red); }
+
+      .model-banner {
+        display: none; align-items: center; justify-content: space-between; gap: 10px;
+        background: var(--accent-soft); border: 1px solid #bfe3d4; border-radius: 12px;
+        padding: 10px 14px; margin: 8px 0 4px; font-size: 14px; color: #1d3a2f;
+      }
+      .model-banner.show { display: flex; }
+      .model-banner .mono { direction: ltr; unicode-bidi: embed; font-weight: 600; }
+      .model-banner button {
+        border: 1px solid #9fd3bc; background: #fff; color: var(--accent-dark);
+        border-radius: 9px; padding: 5px 12px; font: inherit; font-size: 13px;
+        cursor: pointer; min-height: 36px; flex: none;
+      }
+      .model-row {
+        display: grid; grid-template-columns: 1fr auto; gap: 0 6px; align-items: stretch;
+      }
+      .preset-name .quant-tag {
+        font-family: "IBM Plex Mono", monospace; font-size: 12.5px; font-weight: 600;
+        background: #eef2f5; color: var(--muted); border-radius: 7px;
+        padding: 2px 8px; direction: ltr; unicode-bidi: embed; vertical-align: 2px;
+      }
+      .preset-name .custom-tag {
+        font-size: 12px; font-weight: 700; background: var(--amber-bg); color: var(--amber);
+        border-radius: 7px; padding: 2px 8px; vertical-align: 2px;
+      }
+      .model-file {
+        display: block; font-family: "IBM Plex Mono", monospace; font-size: 12px;
+        color: var(--faint); direction: ltr; text-align: start; font-weight: 400;
+        overflow-wrap: anywhere; margin-top: 2px;
+      }
+      .source-link, .delete-btn {
+        display: flex; align-items: center; justify-content: center;
+        border: 1.5px solid var(--line); border-radius: 13px; background: #fff;
+        color: var(--muted); text-decoration: none; font-size: 13px; padding: 0 14px;
+        min-height: 58px; white-space: nowrap; font: inherit; cursor: pointer;
+      }
+      .source-link:hover { border-color: var(--accent); color: var(--accent-dark); }
+      .delete-btn:hover { border-color: var(--red); color: var(--red); }
+      .source-link:focus-visible, .delete-btn:focus-visible, .model-banner button:focus-visible {
+        outline: 2px solid var(--blue); outline-offset: 2px;
+      }
+
+      .add-model {
+        margin-top: 20px; border-top: 1px solid #eef2f5; padding-top: 16px;
+      }
+      .add-model h3 { font-size: 15.5px; margin: 0 0 2px; font-weight: 700; }
+      .add-grid {
+        display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 10px; margin-top: 10px;
+      }
+      .add-grid label { font-size: 13px; font-weight: 600; color: var(--muted); display: block; }
+      .add-grid .text-input { margin-top: 4px; }
+      .add-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; align-items: center; }
+      .primary-btn {
+        border: none; background: var(--accent); color: #fff; font: inherit; font-weight: 700;
+        border-radius: 10px; padding: 10px 20px; cursor: pointer; min-height: 44px; font-size: 14.5px;
+      }
+      .primary-btn:hover { background: var(--accent-dark); }
+      .ghost-btn {
+        border: 1px solid var(--line); background: #fff; color: var(--muted); font: inherit;
+        font-size: 13.5px; border-radius: 10px; padding: 9px 14px; cursor: pointer; min-height: 44px;
+      }
+      .ghost-btn:hover { color: var(--accent-dark); border-color: var(--accent); }
+      .primary-btn:focus-visible, .ghost-btn:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+      .form-msg { font-size: 13.5px; margin: 10px 0 0; display: none; }
+      .form-msg.err { display: block; color: var(--red); }
+      .form-msg.ok { display: block; color: var(--accent-dark); }
+
+      footer {
+        margin-top: 22px; color: var(--faint); font-size: 13px; text-align: center;
+        padding: 0 10px;
+      }
+      footer a { color: var(--muted); font-weight: 600; text-decoration: none; direction: ltr; unicode-bidi: embed; }
+      footer a:hover { color: var(--accent-dark); text-decoration: underline; }
+      .footer-links { display: flex; gap: 18px; justify-content: center; flex-wrap: wrap; margin-top: 6px; }
+
+      @media (max-width: 860px) {
+        .grid { grid-template-columns: 1fr; }
+        .result { position: static; }
+        .mini-bar { display: flex; }
+        .card { padding: 16px; }
+        .preset-row { grid-template-columns: 1fr auto; }
+        .preset-cell { display: none; }
+        .source-link, .delete-btn { padding: 0 10px; font-size: 12.5px; }
+        .quant-grid { grid-template-columns: repeat(4, 1fr); gap: 6px; }
+        .quant-btn .qname { font-size: 15px; }
+        .verdict-title { font-size: 21px; }
+        .add-grid { grid-template-columns: 1fr 1fr; }
+        .author-bar .who { width: 100%; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .seg, .verdict, .quant-btn, .preset-row { transition: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <header>
+        <div class="topbar">
+          <div class="brand">
+            <span class="host-chip"><span class="dot"></span>127.0.0.1</span>
+            <span class="keep">Keep learning!</span>
+          </div>
+          <div class="lang-switch" role="group" aria-label="Language / اللغة / 语言">
+            <button type="button" data-lang="en" aria-pressed="true">English</button>
+            <button type="button" data-lang="ar" aria-pressed="false">العربية</button>
+            <button type="button" data-lang="zh" aria-pressed="false">简体中文</button>
+          </div>
+        </div>
+        <h1 data-i18n="h1">Local LLM Fit Calculator</h1>
+        <p class="sub" data-i18n="sub"></p>
+        <div class="spec-chips">
+          <span class="spec-chip"><span data-i18n="chipVram"></span> <b id="chipVram">24 GB VRAM</b></span>
+          <span class="spec-chip"><span data-i18n="chipRam"></span> <b id="chipRam">64 GB</b></span>
+          <span class="spec-chip" id="chipDevice" hidden></span>
+        </div>
+        <div class="author-bar">
+          <span class="who" id="authorWho"></span>
+          <a class="author-link" href="https://x.com/waleedbajaman" target="_blank" rel="noopener" aria-label="Waled Bajaman on X: @waleedbajaman">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+            @waleedbajaman
+          </a>
+          <a class="author-link" href="https://github.com/wedo911" target="_blank" rel="noopener" aria-label="Waled Bajaman on GitHub: wedo911">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56v-2.17c-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.68-1.28-1.68-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.19 1.76 1.19 1.03 1.76 2.69 1.25 3.35.96.1-.75.4-1.25.72-1.54-2.55-.29-5.23-1.28-5.23-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.78 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.41-2.69 5.38-5.25 1.27.41.35 1.03 0 2.08-.01 1.49v2.21c0 .31.21.68.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg>
+            github.com/wedo911
+          </a>
+        </div>
+      </header>
+
+      <div class="mini-bar" aria-hidden="true">
+        <span class="v"><span class="dot" id="miniDot"></span><span id="miniVerdict"></span></span>
+        <span class="nums" id="miniNums"></span>
+      </div>
+
+      <div class="grid">
+        <section class="card" id="controlsCard">
+          <div class="card-head">
+            <h2 data-i18n="settings">Settings</h2>
+            <button type="button" class="reset-btn" id="resetBtn" data-i18n="reset"></button>
+          </div>
+          <div class="model-banner" id="modelBanner">
+            <span id="modelBannerText"></span>
+            <button type="button" id="clearModelBtn" data-i18n="clearModel"></button>
+          </div>
+
+          <div class="field">
+            <div class="field-label">
+              <label for="paramsRange" data-i18n="modelSize"></label>
+              <span class="value-box">
+                <input id="paramsNum" type="number" min="1" max="500" step="0.5" value="32" inputmode="decimal" />
+                <span class="unit">B</span>
+              </span>
+            </div>
+            <div class="slider-row">
+              <input id="paramsRange" type="range" min="1" max="200" step="0.5" value="32" />
+            </div>
+            <div class="ticks"><span>1B</span><span>200B</span></div>
+          </div>
+
+          <div class="field">
+            <div class="field-label">
+              <span id="quantLabel" data-i18n="quant"></span>
+              <span class="hint" data-i18n="quantHint"></span>
+            </div>
+            <div class="quant-grid" role="group" aria-labelledby="quantLabel" id="quantGrid"></div>
+          </div>
+
+          <div class="field">
+            <div class="field-label">
+              <label for="ctxRange" data-i18n="context"></label>
+              <span class="value-static" id="ctxVal">8K</span>
+            </div>
+            <div class="slider-row">
+              <input id="ctxRange" type="range" min="0" max="6" step="1" value="2" />
+            </div>
+            <div class="ticks" id="ctxTicks"></div>
+          </div>
+
+          <div class="field">
+            <div class="field-label">
+              <label for="reserveRange" data-i18n="reserve"></label>
+              <span class="value-static" id="reserveVal">1.5 GB</span>
+            </div>
+            <div class="slider-row">
+              <input id="reserveRange" type="range" min="0" max="4" step="0.1" value="1.5" />
+            </div>
+            <div class="ticks"><span>0</span><span>4 GB</span></div>
+          </div>
+
+          <div class="field">
+            <div class="field-label">
+              <span data-i18n="device"></span>
+              <span class="hint" data-i18n="deviceHint"></span>
+            </div>
+            <label for="deviceName" style="font-size:13.5px;color:var(--muted);font-weight:600" data-i18n="deviceName"></label>
+            <input id="deviceName" class="text-input" type="text" maxlength="60" data-i18n-ph="deviceNamePh" autocomplete="off" />
+
+            <div class="field-label" style="margin-top: 14px">
+              <label for="vramRange" data-i18n="vram"></label>
+              <span class="value-box">
+                <input id="vramNum" type="number" min="1" max="512" step="1" value="24" inputmode="numeric" />
+                <span class="unit">GB</span>
+              </span>
+            </div>
+            <div class="slider-row">
+              <input id="vramRange" type="range" min="4" max="96" step="1" value="24" />
+            </div>
+            <div class="ticks"><span>4</span><span>96 GB</span></div>
+
+            <div class="field-label" style="margin-top: 10px">
+              <label for="ramRange" data-i18n="ram"></label>
+              <span class="value-box">
+                <input id="ramNum" type="number" min="2" max="2048" step="1" value="64" inputmode="numeric" />
+                <span class="unit">GB</span>
+              </span>
+            </div>
+            <div class="slider-row">
+              <input id="ramRange" type="range" min="8" max="512" step="4" value="64" />
+            </div>
+            <div class="ticks"><span>8</span><span>512 GB</span></div>
+            <p class="saved-note" id="deviceSavedNote"></p>
+          </div>
+        </section>
+
+        <section class="card result" id="resultCard">
+          <div class="verdict" id="verdictBox">
+            <p class="verdict-title"><span class="vdot"></span><span id="verdictTitle"></span></p>
+            <p id="verdictText"></p>
+          </div>
+
+          <div class="total-row">
+            <span class="lbl" data-i18n="resultTotal"></span>
+            <span class="total-nums">
+              <span class="big" id="totalBig">21.5</span>
+              <span class="of" id="totalOf">/ 24 GB</span>
+              <span class="pct" id="totalPct">90%</span>
+            </span>
+          </div>
+
+          <div class="bar-wrap">
+            <div class="bar" id="bar" role="img">
+              <div class="seg weights" id="segWeights"></div>
+              <div class="seg kv" id="segKv"></div>
+              <div class="seg reserve" id="segReserve"></div>
+              <div class="seg free" id="segFree"></div>
+            </div>
+            <div class="overflow-hatch" id="overflowHatch" hidden></div>
+            <div class="vram-marker" id="vramMarker" hidden>
+              <span class="marker-label"><span id="markerText"></span> <span class="mono" id="markerVal">24 GB</span></span>
+            </div>
+          </div>
+          <div class="legend" id="legend"></div>
+
+          <div class="breakdown">
+            <h3 data-i18n="breakdown"></h3>
+            <div class="brow">
+              <span class="blabel" data-i18n="weights"></span>
+              <span class="beq" id="eqWeights"></span>
+            </div>
+            <div class="brow">
+              <span class="blabel" data-i18n="kvEst"></span>
+              <span class="beq" id="eqKv"></span>
+            </div>
+            <div class="brow">
+              <span class="blabel" data-i18n="reserveLabel"></span>
+              <span class="beq" id="eqReserve"></span>
+            </div>
+            <div class="brow total">
+              <span class="blabel" data-i18n="total"></span>
+              <span class="beq" id="eqTotal"></span>
+            </div>
+            <p class="kv-note" data-i18n="kvNote"></p>
+          </div>
+
+          <div class="hint-box" id="hintBox"></div>
+        </section>
+      </div>
+
+      <section class="card presets" id="modelsCard">
+        <h2 data-i18n="modelsTitle"></h2>
+        <p class="pnote" id="modelNote"></p>
+        <div class="preset-list" id="modelList"></div>
+        <p class="pnote" style="margin: 12px 0 0" id="modelsSourceNote"></p>
+
+        <div class="add-model">
+          <h3 data-i18n="addModelTitle"></h3>
+          <p class="pnote" style="margin-bottom:0" data-i18n="addModelNote"></p>
+          <form id="addModelForm" novalidate>
+            <div class="add-grid">
+              <div>
+                <label for="fName" data-i18n="fName"></label>
+                <input id="fName" class="text-input" type="text" maxlength="80" data-i18n-ph="fNamePh" autocomplete="off" />
+              </div>
+              <div>
+                <label for="fSize" data-i18n="fSize"></label>
+                <input id="fSize" class="text-input mono" type="number" min="0.1" max="2000" step="0.01" inputmode="decimal" placeholder="19.76" />
+              </div>
+              <div>
+                <label for="fParams" data-i18n="fParams"></label>
+                <input id="fParams" class="text-input mono" type="number" min="0.1" max="2000" step="0.5" inputmode="decimal" data-i18n-ph="fParamsPh" />
+              </div>
+              <div>
+                <label for="fQuant" data-i18n="fQuant"></label>
+                <input id="fQuant" class="text-input mono" type="text" maxlength="24" data-i18n-ph="fQuantPh" autocomplete="off" />
+              </div>
+            </div>
+            <div class="add-actions">
+              <button type="submit" class="primary-btn" data-i18n="addBtn"></button>
+              <button type="button" class="ghost-btn" id="exportBtn" data-i18n="exportBtn"></button>
+              <button type="button" class="ghost-btn" id="importBtn" data-i18n="importBtn"></button>
+              <input type="file" id="importFile" accept="application/json,.json" hidden />
+            </div>
+            <p class="form-msg" id="formMsg" role="status"></p>
+          </form>
+        </div>
+      </section>
+
+      <footer>
+        <span data-i18n="footer"></span>
+        <div class="footer-links">
+          <a href="https://x.com/waleedbajaman" target="_blank" rel="noopener">X: @waleedbajaman</a>
+          <a href="https://github.com/wedo911" target="_blank" rel="noopener">GitHub: wedo911</a>
+        </div>
+      </footer>
+    </div>
+
+    <script>
+      "use strict";
+
+      var T = {
+        en: {
+          title: "Local LLM Fit Calculator",
+          h1: "Local LLM Fit Calculator",
+          sub: "Before you download anything, check whether a model fits fully on your GPU, fits tightly, or needs layers offloaded to system RAM. Pick a real model below — with its actual file size — or enter your own device and models.",
+          chipVram: "GPU memory", chipRam: "System RAM",
+          authorWho: "A free tool by <b>Waled Bajaman</b> — follow for AI, cybersecurity &amp; dev tools:",
+          settings: "Settings", reset: "Reset defaults", clearModel: "Clear model",
+          modelSize: "Model size", quant: "Quantization",
+          quantHint: "Effective bits are approximate, incl. quant metadata",
+          bits: "bits", context: "Context length", reserve: "Reserve for system & runtime",
+          device: "Your device", deviceHint: "Enter your own hardware — it is remembered in this browser",
+          deviceName: "Device / GPU name (optional)", deviceNamePh: "e.g. RTX 4090, MacBook Pro M4 Max…",
+          vram: "GPU memory (VRAM)", ram: "System RAM",
+          savedLocal: "Device settings and your custom models are saved in this browser only.",
+          resultTotal: "Estimated total on GPU", vramLimit: "VRAM limit",
+          breakdown: "The math, transparently", weights: "Weights", kvEst: "KV cache (estimate)",
+          reserveLabel: "Reserve", total: "Total",
+          kvNote: "KV cache is a rough estimate that scales with model size and context length. In reality it depends on layer count and KV head dimensions, so it varies between models of the same size.",
+          modelsTitle: "Real models, actual file sizes",
+          modelsSourceNote: "File sizes are from the unsloth repositories on Hugging Face, verified 29 Dec 2026, for the GGUF language-model file only (excluding any mmproj vision file). Sizes are shown in decimal GB as on Hugging Face and converted to GiB when compared with GPU memory. Click any model to load it into the calculator — its weights come from the actual file size, not a parameter estimate.",
+          source: "Source ↗", totalOnGpu: "Total on GPU", customTag: "Yours",
+          deleteBtn: "Delete",
+          addModelTitle: "Add your own model",
+          addModelNote: "New model released? Add it here with its file size and it joins the list above with a fit verdict for your device. Saved in this browser; export a backup to move it elsewhere.",
+          fName: "Model name", fNamePh: "e.g. Qwen3-32B",
+          fSize: "File size (GB)", fParams: "Parameters (B, optional)", fParamsPh: "auto",
+          fQuant: "Quantization (optional)", fQuantPh: "e.g. Q4_K_M",
+          addBtn: "Add model", exportBtn: "Export my models (JSON)", importBtn: "Import JSON",
+          formErr: "Please enter a model name and a file size greater than 0 GB.",
+          formOk: "Added — it is now in the list above.",
+          importOk: "Imported {n} model(s).", importErr: "That file could not be read as an exported models JSON.",
+          footer: "Weights for listed models come from actual file sizes; KV cache and reserve are estimates for a quick pre-download check. Built by Waled Bajaman.",
+          status: { ok: "Fits comfortably", tight: "Fits, but tight", offload: "Needs RAM offload", over: "Exceeds even your RAM" },
+          legendWeights: "Weights", legendKv: "KV cache", legendReserve: "Reserve",
+          legendFree: "Free", legendOver: "Over GPU limit",
+          actualFile: "actual file",
+          banner: "Real model: <span class=\"mono\">{name}</span> — weights from its actual file size <span class=\"mono\">{size} GB</span>. Changing size or quantization manually returns to the estimate.",
+          bannerCustom: "Your model: <span class=\"mono\">{name}</span> — weights from the file size you entered, <span class=\"mono\">{size} GB</span>. Changing size or quantization manually returns to the estimate.",
+          modelNote: "Verdicts and totals use your current settings: context <span class=\"mono\" dir=\"ltr\">{ctx}K</span>, reserve <span class=\"mono\" dir=\"ltr\">{reserve} GB</span>, GPU <span class=\"mono\" dir=\"ltr\">{vram} GB</span>, RAM <span class=\"mono\" dir=\"ltr\">{ram} GB</span>.",
+          chooseAria: "Select {name}, file size {size} GB — {status}",
+          sourceAria: "{name} repository on Hugging Face",
+          deleteAria: "Delete your model {name}",
+          barAria: "GPU memory breakdown: weights {w} GB, KV {kv} GB, reserve {r} GB{extra}",
+          barFree: ", free {v} GB", barOver: ", over by {v} GB",
+          vOk: "All layers stay on the GPU with <b>{free} GB</b> to spare — comfortable headroom for a longer context or other work alongside.",
+          vTight: "It fits fully on the GPU, but only <b>{free} GB</b> remains — a longer context or other GPU programs could push it into offload or out-of-memory.",
+          vOffload: "It exceeds the GPU by <b>{over} GB</b>, which would spill to system RAM (of <b>{ram} GB</b>, about <b>{pct}%</b>). RAM can hold it, but layers on RAM are far slower than on the GPU, especially when generating tokens. Roughly <b>{share}%</b> of layers stay on the GPU.",
+          vOver: "The overflow of <b>{over} GB</b> is larger than your system RAM (<b>{ram} GB</b>) — this setup will not run as-is. Reduce the size, quantization, or context.",
+          hintModelOffload: "Tip: this is a specific file, so its size does not change here — options are a lighter quantization of the same model from its repository, a shorter context, or accepting slower RAM offload.",
+          hintQuant: "Tip: at the same size and context, <b>{q}</b> quantization fits fully on the GPU at <b>{total} GB</b> total — try it before accepting offload slowdowns.",
+          hintNoQuant: "Tip: even the lightest quantization here (<b>Q4</b>) will not fit this size fully on the GPU — realistically, pick a smaller model or accept offload.",
+          hintCtxMax: "Tip: with this setup the GPU has room for a <b>128K</b> context and beyond before it gets tight — try raising the context or quantization for higher quality.",
+          hintCtx: "Tip: the approximate maximum context before exceeding the GPU with this setup is about <b>{ctx}K</b> tokens."
+        },
+        ar: {
+          title: "حاسبة تناسب النماذج المحلية",
+          h1: "حاسبة تناسب النماذج المحلية",
+          sub: "جرّب حجم النموذج وتكميه وطول سياقه قبل أي تنزيل: هل يركب كاملاً على الكرت، أم يركب بضيق، أم يحتاج تفريغ طبقات (offload) إلى الرام؟ أو اختر نموذجاً حقيقياً من القائمة أسفل الصفحة بأحجام ملفاته الفعلية، وأدخل جهازك ونماذجك بنفسك.",
+          chipVram: "ذاكرة الكرت", chipRam: "رام النظام",
+          authorWho: "أداة مجانية من <b>وليد باجمان (Waled Bajaman)</b> — تابعني في الذكاء الاصطناعي والأمن السيبراني وأدوات المطورين:",
+          settings: "الإعدادات", reset: "إعادة الافتراضيات", clearModel: "إلغاء النموذج",
+          modelSize: "حجم النموذج", quant: "التكميم",
+          quantHint: "البت الفعّال تقريبي، يشمل بيانات التكميم الوصفية",
+          bits: "بت", context: "طول السياق", reserve: "هامش احتياط للنظام والتشغيل",
+          device: "جهازك", deviceHint: "أدخل مواصفات جهازك — تُحفظ في هذا المتصفح",
+          deviceName: "اسم الجهاز / الكرت (اختياري)", deviceNamePh: "مثال: RTX 4090 أو MacBook Pro M4 Max…",
+          vram: "ذاكرة الكرت VRAM", ram: "رام النظام",
+          savedLocal: "إعدادات جهازك ونماذجك المضافة تُحفظ في هذا المتصفح فقط.",
+          resultTotal: "المجموع التقديري على الكرت", vramLimit: "حد VRAM",
+          breakdown: "الحساب بشفافية", weights: "الأوزان", kvEst: "ذاكرة KV (تقدير)",
+          reserveLabel: "الاحتياط", total: "المجموع",
+          kvNote: "ذاكرة KV تقديرية تقريبية تتناسب مع حجم النموذج وطول السياق، لكنها فعلياً تعتمد على عدد الطبقات وعدد رؤوس KV وأبعادها، فتختلف من نموذج لآخر حتى لو تساوى الحجم.",
+          modelsTitle: "نماذج حقيقية بأحجام ملفاتها الفعلية",
+          modelsSourceNote: "أحجام الملفات كما هي في مستودعات unsloth على Hugging Face، تحقّقت منها في 29 ديسمبر 2026، وهي لملف النموذج اللغوي GGUF فقط ولا تشمل ملف mmproj الخاص بالرؤية إن وُجد. الحجم معروض بالجيجا العشرية كما يعرضه Hugging Face، ويُحوَّل إلى GiB عند مقارنته بذاكرة الكرت. انقر أي نموذج ليملأ الحاسبة، وستُحسب أوزانه من حجم ملفه الفعلي لا من تقدير الباراميترات.",
+          source: "المصدر ↗", totalOnGpu: "المجموع على الكرت", customTag: "نموذجك",
+          deleteBtn: "حذف",
+          addModelTitle: "أضف نموذجك بنفسك",
+          addModelNote: "صدر نموذج جديد؟ أضفه هنا بحجم ملفه وسينضم للقائمة أعلاه مع حكم تناسب لجهازك. يُحفظ في هذا المتصفح، وصدّر نسخة احتياطية لنقله لمكان آخر.",
+          fName: "اسم النموذج", fNamePh: "مثال: Qwen3-32B",
+          fSize: "حجم الملف (GB)", fParams: "الباراميترات (B، اختياري)", fParamsPh: "تلقائي",
+          fQuant: "التكميم (اختياري)", fQuantPh: "مثال: Q4_K_M",
+          addBtn: "إضافة النموذج", exportBtn: "تصدير نماذجي (JSON)", importBtn: "استيراد JSON",
+          formErr: "أدخل اسم النموذج وحجم ملف أكبر من صفر GB.",
+          formOk: "تمت الإضافة — صار في القائمة أعلاه.",
+          importOk: "تم استيراد {n} نموذج.", importErr: "تعذّرت قراءة هذا الملف كملف نماذج مُصدَّر.",
+          footer: "أوزان النماذج في القائمة من أحجام ملفاتها الفعلية، أما ذاكرة KV والاحتياط فتقديريان للفرز السريع قبل التنزيل. صنعه وليد باجمان.",
+          status: { ok: "يركب براحة", tight: "يركب بضيق", offload: "يحتاج offload للرام", over: "يتجاوز حتى الرام" },
+          legendWeights: "الأوزان", legendKv: "ذاكرة KV", legendReserve: "الاحتياط",
+          legendFree: "فارغ", legendOver: "يتجاوز الكرت",
+          actualFile: "ملف فعلي",
+          banner: "نموذج حقيقي: <span class=\"mono\">{name}</span> — الأوزان من حجم ملفه الفعلي <span class=\"mono\">{size} GB</span>. تغيير الحجم أو التكميم يدوياً يعود للحساب التقديري.",
+          bannerCustom: "نموذجك: <span class=\"mono\">{name}</span> — الأوزان من حجم الملف الذي أدخلته <span class=\"mono\">{size} GB</span>. تغيير الحجم أو التكميم يدوياً يعود للحساب التقديري.",
+          modelNote: "الحكم والمجموع محسوبان بإعداداتك الحالية: سياق <span class=\"mono\" dir=\"ltr\">{ctx}K</span>، احتياط <span class=\"mono\" dir=\"ltr\">{reserve} GB</span>، كرت <span class=\"mono\" dir=\"ltr\">{vram} GB</span>، رام <span class=\"mono\" dir=\"ltr\">{ram} GB</span>.",
+          chooseAria: "اختيار {name}، حجم ملفه {size} جيجا — {status}",
+          sourceAria: "مستودع {name} على Hugging Face",
+          deleteAria: "حذف نموذجك {name}",
+          barAria: "توزيع ذاكرة الكرت: أوزان {w} جيجا، KV ‏{kv} جيجا، احتياط {r} جيجا{extra}",
+          barFree: "، فارغ {v} جيجا", barOver: "، وتجاوز {v} جيجا",
+          vOk: "كل الطبقات على الكرت، ويتبقى <b>{free} GB</b> فارغة — هامش مريح لسياق أطول أو لتشغيل أشياء أخرى بجانبه.",
+          vTight: "يركب كاملاً على الكرت لكن الهامش المتبقي <b>{free} GB</b> فقط — سياق أطول أو برامج أخرى على الكرت قد تدفعه إلى الـ offload أو نفاد الذاكرة.",
+          vOffload: "يتجاوز حد الكرت بـ <b>{over} GB</b> ستذهب تقريباً إلى الرام (من أصل <b>{ram} GB</b>، أي نحو <b>{pct}%</b> منه) — الرام يستوعبها، لكن الطبقات على الرام أبطأ بكثير من الكرت، خصوصاً في توليد التوكنات. نسبة الطبقات على الكرت تقريباً <b>{share}%</b>.",
+          vOver: "التجاوز <b>{over} GB</b> أكبر حتى من رام النظام <b>{ram} GB</b> — هذا الإعداد لن يعمل كما هو؛ قلّل الحجم أو التكميم أو السياق.",
+          hintModelOffload: "تلميح: هذا ملف بعينه، فلا يتغير حجمه من الحاسبة — الخيارات نسخة تكميم أخف من نفس النموذج من مستودعه، أو سياق أقصر، أو قبول بطء الـ offload إلى الرام.",
+          hintQuant: "تلميح: بنفس الحجم والسياق، تكميم <b>{q}</b> يركب كاملاً على الكرت بمجموع <b>{total} GB</b> — جرّبه قبل قبول بطء الـ offload.",
+          hintNoQuant: "تلميح: حتى أخف تكميم هنا (<b>Q4</b>) لن يكفي وحده ليركب كاملاً على الكرت بهذا الحجم — الخيار الواقعي نموذج أصغر، أو قبول الـ offload.",
+          hintCtxMax: "تلميح: بهذا الإعداد يتسع الكرت حتى لسياق <b>128K</b> وأكثر قبل أن يضيق — جرّب رفع السياق أو التكميم لو أردت جودة أعلى.",
+          hintCtx: "تلميح: أقصى سياق تقريبي قبل تجاوز حد الكرت بهذا الإعداد نحو <b>{ctx}K</b> توكن."
+        },
+        zh: {
+          title: "本地大模型适配计算器",
+          h1: "本地大模型适配计算器",
+          sub: "下载前先算一算：模型能完整装进显卡、勉强装下，还是需要把部分层卸载（offload）到系统内存？从下方选择带真实文件大小的模型，或手动输入你的设备和模型。",
+          chipVram: "显存", chipRam: "系统内存",
+          authorWho: "由 <b>Waled Bajaman</b> 制作的免费工具——关注 AI、网络安全与开发工具：",
+          settings: "设置", reset: "恢复默认", clearModel: "取消模型",
+          modelSize: "模型大小", quant: "量化",
+          quantHint: "有效比特为近似值，含量化元数据",
+          bits: "比特", context: "上下文长度", reserve: "系统与运行时预留",
+          device: "你的设备", deviceHint: "输入你的硬件——会保存在此浏览器中",
+          deviceName: "设备 / 显卡名称（可选）", deviceNamePh: "例如 RTX 4090、MacBook Pro M4 Max…",
+          vram: "显存 (VRAM)", ram: "系统内存 (RAM)",
+          savedLocal: "设备设置和你添加的模型仅保存在此浏览器中。",
+          resultTotal: "显卡占用估算总计", vramLimit: "显存上限",
+          breakdown: "计算明细", weights: "权重", kvEst: "KV 缓存（估算）",
+          reserveLabel: "预留", total: "总计",
+          kvNote: "KV 缓存为粗略估算，随模型大小和上下文长度变化；实际上它取决于层数和 KV 头的维度，因此相同大小的模型也会不同。",
+          modelsTitle: "真实模型与实际文件大小",
+          modelsSourceNote: "文件大小来自 Hugging Face 上的 unsloth 仓库，核实于 2026 年 12 月 29 日，仅为 GGUF 语言模型文件（不含 mmproj 视觉文件）。大小以 Hugging Face 的十进制 GB 显示，与显存比较时换算为 GiB。点击任意模型即可载入计算器，其权重按实际文件大小计算，而非参数估算。",
+          source: "来源 ↗", totalOnGpu: "显卡总占用", customTag: "你的",
+          deleteBtn: "删除",
+          addModelTitle: "添加你自己的模型",
+          addModelNote: "有新模型发布？在这里输入它的文件大小，它就会加入上方列表，并按你的设备给出适配结论。保存在此浏览器中，可导出备份迁移到其他设备。",
+          fName: "模型名称", fNamePh: "例如 Qwen3-32B",
+          fSize: "文件大小 (GB)", fParams: "参数量 (B，可选)", fParamsPh: "自动",
+          fQuant: "量化（可选）", fQuantPh: "例如 Q4_K_M",
+          addBtn: "添加模型", exportBtn: "导出我的模型 (JSON)", importBtn: "导入 JSON",
+          formErr: "请输入模型名称，以及大于 0 GB 的文件大小。",
+          formOk: "已添加——它已出现在上方列表中。",
+          importOk: "已导入 {n} 个模型。", importErr: "无法将该文件读作导出的模型 JSON。",
+          footer: "列表中模型的权重来自实际文件大小；KV 缓存与预留为下载前快速筛查的估算。作者：Waled Bajaman。",
+          status: { ok: "轻松装下", tight: "勉强装下", offload: "需要卸载到内存", over: "连内存也装不下" },
+          legendWeights: "权重", legendKv: "KV 缓存", legendReserve: "预留",
+          legendFree: "空闲", legendOver: "超出显存",
+          actualFile: "实际文件",
+          banner: "真实模型：<span class=\"mono\">{name}</span>——权重按实际文件大小 <span class=\"mono\">{size} GB</span> 计算。手动修改大小或量化将回到估算模式。",
+          bannerCustom: "你的模型：<span class=\"mono\">{name}</span>——权重按你输入的文件大小 <span class=\"mono\">{size} GB</span> 计算。手动修改大小或量化将回到估算模式。",
+          modelNote: "结论与总计按你当前设置计算：上下文 <span class=\"mono\" dir=\"ltr\">{ctx}K</span>，预留 <span class=\"mono\" dir=\"ltr\">{reserve} GB</span>，显存 <span class=\"mono\" dir=\"ltr\">{vram} GB</span>，内存 <span class=\"mono\" dir=\"ltr\">{ram} GB</span>。",
+          chooseAria: "选择 {name}，文件大小 {size} GB——{status}",
+          sourceAria: "{name} 在 Hugging Face 的仓库",
+          deleteAria: "删除你的模型 {name}",
+          barAria: "显存分布：权重 {w} GB，KV {kv} GB，预留 {r} GB{extra}",
+          barFree: "，空闲 {v} GB", barOver: "，超出 {v} GB",
+          vOk: "所有层都在显卡上，还剩 <b>{free} GB</b> 空闲——有充足余量使用更长上下文或同时运行其他任务。",
+          vTight: "能完整装进显卡，但只剩 <b>{free} GB</b>——更长的上下文或其他占用显卡的程序可能把它推向卸载或显存溢出。",
+          vOffload: "超出显存 <b>{over} GB</b>，这部分将溢出到系统内存（共 <b>{ram} GB</b>，约占 <b>{pct}%</b>）。内存装得下，但放在内存中的层远慢于显卡，尤其在生成 token 时。约 <b>{share}%</b> 的层留在显卡上。",
+          vOver: "超出部分 <b>{over} GB</b> 甚至大于系统内存 <b>{ram} GB</b>——此配置无法运行；请减小模型、降低量化或缩短上下文。",
+          hintModelOffload: "提示：这是具体文件，大小不会在此改变——可选方案是从其仓库换更轻的量化版本、缩短上下文，或接受卸载到内存的变慢。",
+          hintQuant: "提示：在相同大小与上下文下，<b>{q}</b> 量化可完整装进显卡，总计 <b>{total} GB</b>——在接受卸载变慢前先试试它。",
+          hintNoQuant: "提示：即使这里最轻的量化（<b>Q4</b>）也无法让此大小完整装进显卡——现实的选择是更小的模型，或接受卸载。",
+          hintCtxMax: "提示：此配置下显卡甚至能容纳 <b>128K</b> 及更长的上下文——可以尝试提高上下文或量化以获得更高质量。",
+          hintCtx: "提示：此配置下，超出显存前的最大上下文约为 <b>{ctx}K</b> tokens。"
+        }
+      };
+
+      var QUANTS = [
+        { id: "Q4", bits: 4.5 },
+        { id: "Q5", bits: 5.5 },
+        { id: "Q8", bits: 8.5 },
+        { id: "FP16", bits: 16 }
+      ];
+      var CTX_STEPS = [2, 4, 8, 16, 32, 64, 128];
+      var KV_K = 0.045;
+      var DEFAULTS = { params: 32, quant: "Q4", ctxIdx: 2, reserve: 1.5, vram: 24, ram: 64, deviceName: "" };
+      var STORE_KEY = "llm-fit-calculator:v1";
+
+      var BUILTIN = [
+        { id: "b1", name: "Qwen3.5-9B", quant: "Q4", quantLabel: "Q4_K_M", params: 9,
+          file: "Qwen3.5-9B-Q4_K_M.gguf", bytes: 5680522464,
+          url: "https://huggingface.co/unsloth/Qwen3.5-9B-GGUF" },
+        { id: "b2", name: "Qwen3.5-9B", quant: "Q8", quantLabel: "Q8_0", params: 9,
+          file: "Qwen3.5-9B-Q8_0.gguf", bytes: 9527502048,
+          url: "https://huggingface.co/unsloth/Qwen3.5-9B-GGUF" },
+        { id: "b3", name: "gpt-oss-20b", quant: "Q4", quantLabel: "Q4_K_M", params: 21,
+          file: "gpt-oss-20b-Q4_K_M.gguf", bytes: 11624759488,
+          url: "https://huggingface.co/unsloth/gpt-oss-20b-GGUF" },
+        { id: "b4", name: "Qwen3.8-27B", quant: "Q4", quantLabel: "UD-Q4_K_M", params: 27.5,
+          file: "Qwen3.8-27B-UD-Q4_K_M.gguf", bytes: 16564259744,
+          url: "https://huggingface.co/unsloth/Qwen3.8-27B-GGUF" },
+        { id: "b5", name: "Gemma 4 26B-A4B-it", quant: "Q4", quantLabel: "UD-Q4_K_M", params: 25,
+          file: "gemma-4-26B-A4B-it-UD-Q4_K_M.gguf", bytes: 16947541728,
+          url: "https://huggingface.co/unsloth/gemma-4-26B-A4B-it-GGUF" },
+        { id: "b6", name: "Qwen3-32B", quant: "Q4", quantLabel: "Q4_K_M", params: 33,
+          file: "Qwen3-32B-Q4_K_M.gguf", bytes: 19762150048,
+          url: "https://huggingface.co/unsloth/Qwen3-32B-GGUF" },
+        { id: "b7", name: "Llama-3.3-70B-Instruct", quant: "Q4", quantLabel: "Q4_K_M", params: 70.5,
+          file: "Llama-3.3-70B-Instruct-Q4_K_M.gguf", bytes: 42520398432,
+          url: "https://huggingface.co/unsloth/Llama-3.3-70B-Instruct-GGUF" },
+        { id: "b8", name: "gpt-oss-120b", quant: "Q4", quantLabel: "Q4_K_M", params: 117,
+          file: "gpt-oss-120b-Q4_K_M (2 parts)", bytes: 62768723552,
+          url: "https://huggingface.co/unsloth/gpt-oss-120b-GGUF" }
+      ];
+
+      var lang = "en"; // English is the default
+      var state = Object.assign({}, DEFAULTS);
+      state.modelId = null;
+      var customModels = [];
+
+      function $(id) { return document.getElementById(id); }
+      function t(key) { return T[lang][key]; }
+      function fill(str, vars) {
+        return str.replace(/\{(\w+)\}/g, function (_, k) {
+          return vars[k] !== undefined ? vars[k] : "{" + k + "}";
+        });
+      }
+      function esc(s) {
+        return String(s).replace(/[&<>"']/g, function (c) {
+          return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+        });
+      }
+      function quantOf(id) {
+        for (var i = 0; i < QUANTS.length; i++) if (QUANTS[i].id === id) return QUANTS[i];
+        return QUANTS[0];
+      }
+      function fmt(n) { return n >= 100 ? String(Math.round(n)) : n.toFixed(1); }
+      function fmtTrim(n) {
+        var s = fmt(n);
+        return s.slice(-2) === ".0" ? s.slice(0, -2) : s;
+      }
+      function clamp(v, lo, hi) { return Math.min(hi, Math.max(lo, v)); }
+      function fileGB(bytes) { return bytes / 1e9; }
+      function fileGiB(bytes) { return bytes / 1073741824; }
+      function allModels() { return BUILTIN.concat(customModels); }
+      function modelById(id) {
+        var ms = allModels();
+        for (var i = 0; i < ms.length; i++) if (ms[i].id === id) return ms[i];
+        return null;
+      }
+
+      /* ---------- local persistence (this browser only) ---------- */
+      function saveLocal() {
+        try {
+          localStorage.setItem(STORE_KEY, JSON.stringify({
+            lang: lang,
+            device: { name: state.deviceName, vram: state.vram, ram: state.ram },
+            customModels: customModels
+          }));
+        } catch (e) { /* storage unavailable: tool still works in-memory */ }
+      }
+      function loadLocal() {
+        try {
+          var raw = localStorage.getItem(STORE_KEY);
+          if (!raw) return;
+          var data = JSON.parse(raw);
+          if (data.lang && T[data.lang]) lang = data.lang;
+          if (data.device) {
+            if (typeof data.device.name === "string") state.deviceName = data.device.name.slice(0, 60);
+            if (data.device.vram > 0) state.vram = clamp(data.device.vram, 1, 512);
+            if (data.device.ram > 0) state.ram = clamp(data.device.ram, 2, 2048);
+          }
+          if (Array.isArray(data.customModels)) {
+            customModels = data.customModels.filter(validCustom).slice(0, 200);
+          }
+        } catch (e) { /* ignore corrupt storage */ }
+      }
+      function validCustom(m) {
+        return m && typeof m.name === "string" && m.name.trim() &&
+          m.bytes > 0 && m.bytes < 2e12 && m.params > 0;
+      }
+      function makeCustom(name, sizeGB, params, quantLabel) {
+        var p = params > 0 ? params : Math.max(0.5, Math.round((sizeGB * 8 / 4.5) * 2) / 2);
+        return {
+          id: "c" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7),
+          name: name.trim().slice(0, 80),
+          quant: "Q4",
+          quantLabel: (quantLabel || "").trim().slice(0, 24),
+          params: p,
+          file: "",
+          bytes: Math.round(sizeGB * 1e9),
+          custom: true
+        };
+      }
+
+      function compute(weights, params, ctxK, reserve, vram, ram) {
+        var kv = KV_K * Math.sqrt(params) * ctxK;
+        var total = weights + kv + reserve;
+        var free = vram - total;
+        var overflow = Math.max(0, total - vram);
+        var status;
+        if (overflow > ram) status = "over";
+        else if (overflow > 0) status = "offload";
+        else if (total > vram * 0.85) status = "tight";
+        else status = "ok";
+        var gpuShare = weights > 0 ? clamp((vram - kv - reserve) / weights, 0, 1) : 1;
+        return { weights: weights, kv: kv, total: total, free: free, overflow: overflow, status: status, gpuShare: gpuShare };
+      }
+
+      /* ---------- build static controls ---------- */
+      var quantGrid = $("quantGrid");
+      QUANTS.forEach(function (q) {
+        var b = document.createElement("button");
+        b.type = "button";
+        b.className = "quant-btn";
+        b.dataset.quant = q.id;
+        b.innerHTML = '<span class="qname">' + q.id + '</span><span class="qbits"></span>';
+        b.addEventListener("click", function () {
+          state.quant = q.id;
+          state.modelId = null;
+          update();
+        });
+        quantGrid.appendChild(b);
+      });
+
+      var ctxTicks = $("ctxTicks");
+      CTX_STEPS.forEach(function (c) {
+        var s = document.createElement("span");
+        s.textContent = c + "K";
+        ctxTicks.appendChild(s);
+      });
+
+      /* ---------- model list ---------- */
+      var modelBtns = {};
+      function buildModelList() {
+        var list = $("modelList");
+        list.innerHTML = "";
+        modelBtns = {};
+        allModels().forEach(function (m) {
+          var row = document.createElement("div");
+          row.className = "model-row";
+          var btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "preset-row";
+          var sub = m.custom
+            ? fileGB(m.bytes).toFixed(2) + " GB · " + fmtTrim(m.params) + "B"
+            : m.file + " · " + fileGB(m.bytes).toFixed(2) + " GB";
+          btn.innerHTML =
+            '<span class="preset-name"><span class="mono">' + esc(m.name) + "</span> " +
+              (m.quantLabel ? '<span class="quant-tag">' + esc(m.quantLabel) + "</span> " : "") +
+              (m.custom ? '<span class="custom-tag">' + esc(t("customTag")) + "</span>" : "") +
+              '<span class="model-file">' + esc(sub) + "</span></span>" +
+            '<span class="preset-cell">' + esc(t("totalOnGpu")) + "<b data-total></b></span>" +
+            '<span class="badge" data-badge></span>';
+          btn.addEventListener("click", function () {
+            state.modelId = m.id;
+            state.params = m.params;
+            state.quant = m.quant || "Q4";
+            syncInputs();
+            update();
+            window.scrollTo({ top: 0, behavior: "smooth" });
+          });
+          row.appendChild(btn);
+          if (m.custom) {
+            var del = document.createElement("button");
+            del.type = "button";
+            del.className = "delete-btn";
+            del.textContent = t("deleteBtn");
+            del.setAttribute("aria-label", fill(t("deleteAria"), { name: m.name }));
+            del.addEventListener("click", function () {
+              customModels = customModels.filter(function (x) { return x.id !== m.id; });
+              if (state.modelId === m.id) state.modelId = null;
+              saveLocal();
+              buildModelList();
+              update();
+            });
+            row.appendChild(del);
+          } else {
+            var link = document.createElement("a");
+            link.className = "source-link";
+            link.href = m.url;
+            link.target = "_blank";
+            link.rel = "noopener";
+            link.textContent = t("source");
+            link.setAttribute("aria-label", fill(t("sourceAria"), { name: m.name }));
+            row.appendChild(link);
+          }
+          list.appendChild(row);
+          modelBtns[m.id] = btn;
+        });
+      }
+
+      function refreshModelRows() {
+        var ctxK = CTX_STEPS[state.ctxIdx];
+        $("modelNote").innerHTML = fill(t("modelNote"), {
+          ctx: ctxK, reserve: fmt(state.reserve),
+          vram: fmtTrim(state.vram), ram: fmtTrim(state.ram)
+        });
+        allModels().forEach(function (m) {
+          var r = compute(fileGiB(m.bytes), m.params, ctxK, state.reserve, state.vram, state.ram);
+          var btn = modelBtns[m.id];
+          if (!btn) return;
+          btn.querySelector("[data-total]").textContent = fmt(r.total) + " GB";
+          var badge = btn.querySelector("[data-badge]");
+          badge.textContent = t("status")[r.status];
+          badge.className = "badge " + (r.status === "ok" ? "ok" : r.status === "tight" ? "tight" : "offload");
+          btn.setAttribute("aria-label", fill(t("chooseAria"), {
+            name: m.name + (m.quantLabel ? " " + m.quantLabel : ""),
+            size: fileGB(m.bytes).toFixed(2),
+            status: t("status")[r.status]
+          }));
+          btn.classList.toggle("active", state.modelId === m.id);
+        });
+      }
+
+      /* ---------- inputs ---------- */
+      function paintSlider(el) {
+        var min = parseFloat(el.min), max = parseFloat(el.max), v = parseFloat(el.value);
+        var pct = max > min ? ((v - min) / (max - min)) * 100 : 0;
+        el.style.setProperty("--fill", pct + "%");
+      }
+      function paintAllSliders() {
+        ["paramsRange", "ctxRange", "reserveRange", "vramRange", "ramRange"].forEach(function (id) {
+          paintSlider($(id));
+        });
+      }
+      function bindRange(id, apply) {
+        $(id).addEventListener("input", function (e) {
+          apply(parseFloat(e.target.value));
+          paintSlider(e.target);
+          update();
+        });
+      }
+      function bindNumber(id, apply, lo, hi) {
+        var el = $(id);
+        el.addEventListener("input", function () {
+          var v = parseFloat(el.value);
+          if (isNaN(v)) return;
+          apply(clamp(v, lo, hi));
+          update();
+        });
+        el.addEventListener("change", function () { syncInputs(); update(); });
+      }
+
+      bindRange("paramsRange", function (v) { state.params = v; state.modelId = null; $("paramsNum").value = fmtTrim(v); });
+      bindNumber("paramsNum", function (v) { state.params = v; state.modelId = null; $("paramsRange").value = clamp(v, 1, 200); paintSlider($("paramsRange")); }, 1, 500);
+      bindRange("ctxRange", function (v) { state.ctxIdx = Math.round(v); });
+      bindRange("reserveRange", function (v) { state.reserve = v; });
+      bindRange("vramRange", function (v) { state.vram = v; $("vramNum").value = v; saveLocal(); });
+      bindNumber("vramNum", function (v) { state.vram = v; $("vramRange").value = clamp(v, 4, 96); paintSlider($("vramRange")); saveLocal(); }, 1, 512);
+      bindRange("ramRange", function (v) { state.ram = v; $("ramNum").value = v; saveLocal(); });
+      bindNumber("ramNum", function (v) { state.ram = v; $("ramRange").value = clamp(v, 8, 512); paintSlider($("ramRange")); saveLocal(); }, 2, 2048);
+      $("deviceName").addEventListener("input", function (e) {
+        state.deviceName = e.target.value;
+        saveLocal();
+        updateChips();
+      });
+
+      $("resetBtn").addEventListener("click", function () {
+        var keepLang = lang;
+        state = Object.assign({}, DEFAULTS);
+        state.modelId = null;
+        lang = keepLang;
+        saveLocal();
+        syncInputs();
+        update();
+      });
+      $("clearModelBtn").addEventListener("click", function () {
+        state.modelId = null;
+        update();
+      });
+
+      function syncInputs() {
+        $("paramsRange").value = clamp(state.params, 1, 200);
+        $("paramsNum").value = fmtTrim(state.params);
+        $("ctxRange").value = state.ctxIdx;
+        $("reserveRange").value = state.reserve;
+        $("vramRange").value = clamp(state.vram, 4, 96);
+        $("vramNum").value = state.vram;
+        $("ramRange").value = clamp(state.ram, 8, 512);
+        $("ramNum").value = state.ram;
+        $("deviceName").value = state.deviceName || "";
+        paintAllSliders();
+      }
+
+      /* ---------- add / export / import custom models ---------- */
+      function formMsg(text, kind) {
+        var el = $("formMsg");
+        el.textContent = text;
+        el.className = "form-msg " + kind;
+      }
+      $("addModelForm").addEventListener("submit", function (e) {
+        e.preventDefault();
+        var name = $("fName").value;
+        var size = parseFloat($("fSize").value);
+        var params = parseFloat($("fParams").value);
+        if (!name.trim() || !(size > 0) || size > 2000) {
+          formMsg(t("formErr"), "err");
+          return;
+        }
+        var m = makeCustom(name, size, params, $("fQuant").value);
+        customModels.push(m);
+        saveLocal();
+        buildModelList();
+        state.modelId = m.id;
+        state.params = m.params;
+        state.quant = "Q4";
+        syncInputs();
+        update();
+        formMsg(t("formOk"), "ok");
+        $("fName").value = ""; $("fSize").value = ""; $("fParams").value = ""; $("fQuant").value = "";
+      });
+
+      $("exportBtn").addEventListener("click", function () {
+        var payload = JSON.stringify({
+          app: "llm-fit-calculator",
+          exportedBy: "Waled Bajaman (@waleedbajaman)",
+          device: { name: state.deviceName, vram: state.vram, ram: state.ram },
+          customModels: customModels
+        }, null, 2);
+        var blob = new Blob([payload], { type: "application/json" });
+        var a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "llm-fit-my-models.json";
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
+      });
+      $("importBtn").addEventListener("click", function () { $("importFile").click(); });
+      $("importFile").addEventListener("change", function (e) {
+        var file = e.target.files && e.target.files[0];
+        e.target.value = "";
+        if (!file) return;
+        var reader = new FileReader();
+        reader.onload = function () {
+          try {
+            var data = JSON.parse(String(reader.result));
+            var arr = Array.isArray(data) ? data : data.customModels;
+            if (!Array.isArray(arr)) throw new Error("bad shape");
+            var added = 0;
+            arr.forEach(function (m) {
+              if (validCustom(m)) {
+                customModels.push(makeCustom(m.name, m.bytes / 1e9, m.params, m.quantLabel || ""));
+                added++;
+              }
+            });
+            if (!added) throw new Error("none valid");
+            saveLocal();
+            buildModelList();
+            update();
+            formMsg(fill(t("importOk"), { n: added }), "ok");
+          } catch (err) {
+            formMsg(t("importErr"), "err");
+          }
+        };
+        reader.readAsText(file);
+      });
+
+      /* ---------- language ---------- */
+      function applyLang() {
+        document.documentElement.lang = lang === "zh" ? "zh-CN" : lang;
+        document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
+        document.title = t("title");
+        Array.prototype.forEach.call(document.querySelectorAll("[data-i18n]"), function (el) {
+          el.textContent = t(el.getAttribute("data-i18n"));
+        });
+        Array.prototype.forEach.call(document.querySelectorAll("[data-i18n-ph]"), function (el) {
+          el.setAttribute("placeholder", t(el.getAttribute("data-i18n-ph")));
+        });
+        $("authorWho").innerHTML = t("authorWho");
+        $("modelsSourceNote").textContent = t("modelsSourceNote");
+        $("deviceSavedNote").innerHTML = '<span class="ok">●</span> ' + esc(t("savedLocal"));
+        $("markerText").textContent = t("vramLimit");
+        Array.prototype.forEach.call(document.querySelectorAll(".lang-switch button"), function (b) {
+          b.setAttribute("aria-pressed", b.dataset.lang === lang ? "true" : "false");
+        });
+        Array.prototype.forEach.call(quantGrid.children, function (b) {
+          var q = quantOf(b.dataset.quant);
+          b.querySelector(".qbits").textContent = "~" + fmtTrim(q.bits) + " " + t("bits");
+        });
+        buildModelList();
+      }
+      Array.prototype.forEach.call(document.querySelectorAll(".lang-switch button"), function (b) {
+        b.addEventListener("click", function () {
+          lang = b.dataset.lang;
+          saveLocal();
+          applyLang();
+          update();
+        });
+      });
+
+      /* ---------- rendering ---------- */
+      function updateChips() {
+        $("chipVram").textContent = fmtTrim(state.vram) + " GB VRAM";
+        $("chipRam").textContent = fmtTrim(state.ram) + " GB";
+        var chip = $("chipDevice");
+        if (state.deviceName && state.deviceName.trim()) {
+          chip.hidden = false;
+          chip.textContent = state.deviceName.trim();
+        } else {
+          chip.hidden = true;
+        }
+      }
+      function verdictSentence(r) {
+        if (r.status === "ok") return fill(t("vOk"), { free: fmt(r.free) });
+        if (r.status === "tight") return fill(t("vTight"), { free: fmt(r.free) });
+        if (r.status === "offload") {
+          return fill(t("vOffload"), {
+            over: fmt(r.overflow), ram: fmtTrim(state.ram),
+            pct: Math.round((r.overflow / state.ram) * 100),
+            share: Math.round(r.gpuShare * 100)
+          });
+        }
+        return fill(t("vOver"), { over: fmt(r.overflow), ram: fmtTrim(state.ram) });
+      }
+      function hintSentence(r, bits) {
+        if (r.status === "offload" || r.status === "over") {
+          if (state.modelId !== null) return t("hintModelOffload");
+          for (var i = QUANTS.length - 1; i >= 0; i--) {
+            var q = QUANTS[i];
+            if (q.bits >= bits) continue;
+            var alt = compute((state.params * q.bits) / 8, state.params, CTX_STEPS[state.ctxIdx], state.reserve, state.vram, state.ram);
+            if (alt.overflow === 0) {
+              return fill(t("hintQuant"), { q: q.id, total: fmt(alt.total) });
+            }
+          }
+          return t("hintNoQuant");
+        }
+        var perK = KV_K * Math.sqrt(state.params);
+        var maxCtxK = (state.vram - r.weights - state.reserve) / perK;
+        if (maxCtxK >= 128) return t("hintCtxMax");
+        return fill(t("hintCtx"), { ctx: Math.max(2, Math.floor(maxCtxK)) });
+      }
+
+      function update() {
+        var q = quantOf(state.quant);
+        var ctxK = CTX_STEPS[state.ctxIdx];
+        var model = state.modelId !== null ? modelById(state.modelId) : null;
+        if (state.modelId !== null && !model) state.modelId = null;
+        var weights = model ? fileGiB(model.bytes) : (state.params * q.bits) / 8;
+        var r = compute(weights, state.params, ctxK, state.reserve, state.vram, state.ram);
+
+        var banner = $("modelBanner");
+        banner.className = "model-banner" + (model ? " show" : "");
+        if (model) {
+          $("modelBannerText").innerHTML = fill(t(model.custom ? "bannerCustom" : "banner"), {
+            name: esc(model.name + (model.quantLabel ? " " + model.quantLabel : "")),
+            size: fileGB(model.bytes).toFixed(2)
+          });
+        }
+
+        Array.prototype.forEach.call(quantGrid.children, function (b) {
+          b.setAttribute("aria-pressed", b.dataset.quant === state.quant ? "true" : "false");
+        });
+        Array.prototype.forEach.call(ctxTicks.children, function (s, i) {
+          s.className = i === state.ctxIdx ? "on" : "";
+        });
+        $("ctxVal").textContent = ctxK + "K";
+        $("reserveVal").textContent = fmt(state.reserve) + " GB";
+        updateChips();
+
+        var box = $("verdictBox");
+        box.className = "verdict" + (r.status === "ok" ? "" : " " + r.status);
+        $("verdictTitle").textContent = t("status")[r.status];
+        $("verdictText").innerHTML = verdictSentence(r);
+
+        var pct = Math.round((r.total / state.vram) * 100);
+        $("totalBig").textContent = fmt(r.total);
+        $("totalOf").textContent = "/ " + fmtTrim(state.vram) + " GB";
+        var pctEl = $("totalPct");
+        pctEl.textContent = pct + "%";
+        pctEl.className = "pct" + (r.status === "ok" ? "" : " " + r.status);
+
+        var scale = Math.max(r.total, state.vram);
+        function segW(v) { return (v / scale) * 100 + "%"; }
+        $("segWeights").style.width = segW(r.weights);
+        $("segKv").style.width = segW(r.kv);
+        $("segReserve").style.width = segW(state.reserve);
+        $("segFree").style.width = segW(Math.max(0, r.free));
+        $("bar").setAttribute("aria-label", fill(t("barAria"), {
+          w: fmt(r.weights), kv: fmt(r.kv), r: fmt(state.reserve),
+          extra: r.free > 0
+            ? fill(t("barFree"), { v: fmt(r.free) })
+            : fill(t("barOver"), { v: fmt(r.overflow) })
+        }));
+
+        var marker = $("vramMarker"), hatch = $("overflowHatch");
+        if (r.overflow > 0) {
+          var markerPct = (state.vram / scale) * 100;
+          marker.hidden = false;
+          marker.style.left = markerPct + "%";
+          $("markerVal").textContent = fmtTrim(state.vram) + " GB";
+          hatch.hidden = false;
+          hatch.style.left = markerPct + "%";
+          hatch.style.width = (100 - markerPct) + "%";
+          marker.querySelector(".marker-label").style.transform =
+            markerPct > 82 ? "translateX(-88%)" : markerPct < 18 ? "translateX(-12%)" : "translateX(-50%)";
+        } else {
+          marker.hidden = true;
+          hatch.hidden = true;
+        }
+
+        var legend =
+          '<span class="item"><span class="sw" style="background:var(--accent)"></span>' + esc(t("legendWeights")) + " <b>" + fmt(r.weights) + " GB</b></span>" +
+          '<span class="item"><span class="sw" style="background:var(--blue)"></span>' + esc(t("legendKv")) + " <b>" + fmt(r.kv) + " GB</b></span>" +
+          '<span class="item"><span class="sw" style="background:var(--orange)"></span>' + esc(t("legendReserve")) + " <b>" + fmt(state.reserve) + " GB</b></span>";
+        if (r.free > 0) {
+          legend += '<span class="item"><span class="sw" style="background:var(--free);border:1px solid var(--line)"></span>' + esc(t("legendFree")) + " <b>" + fmt(r.free) + " GB</b></span>";
+        } else {
+          legend += '<span class="item"><span class="sw" style="background:repeating-linear-gradient(-45deg,rgba(179,38,30,.45) 0 3px,rgba(179,38,30,.08) 3px 6px)"></span>' + esc(t("legendOver")) + " <b>" + fmt(r.overflow) + " GB</b></span>";
+        }
+        $("legend").innerHTML = legend;
+
+        $("eqWeights").innerHTML = model
+          ? esc(t("actualFile")) + " " + fileGB(model.bytes).toFixed(2) + " GB = <b>" + fmt(r.weights) + " GiB</b>"
+          : fmtTrim(state.params) + " × " + fmtTrim(q.bits) + " ÷ 8 = <b>" + fmt(r.weights) + " GB</b>";
+        $("eqKv").innerHTML = "0.045 × √" + fmtTrim(state.params) + " × " + ctxK + " = <b>" + fmt(r.kv) + " GB</b>";
+        $("eqReserve").innerHTML = "<b>" + fmt(state.reserve) + " GB</b>";
+        $("eqTotal").innerHTML = fmt(r.weights) + " + " + fmt(r.kv) + " + " + fmt(state.reserve) + " = <b>" + fmt(r.total) + " GB</b>";
+
+        $("hintBox").innerHTML = hintSentence(r, q.bits);
+
+        $("miniVerdict").textContent = t("status")[r.status];
+        $("miniNums").textContent = fmt(r.total) + " / " + fmtTrim(state.vram) + " GB";
+        $("miniDot").style.background =
+          r.status === "ok" ? "var(--green)" : r.status === "tight" ? "var(--orange)" : "var(--red)";
+
+        refreshModelRows();
+      }
+
+      loadLocal();
+      applyLang();
+      syncInputs();
+      update();
+    </script>
+  </body>
+</html>
